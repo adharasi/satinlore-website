@@ -1,0 +1,1391 @@
+@font-face {
+  font-family: Cormorant;
+  src: url("/images/reading-room/fonts/cormorant-medium.woff") format("woff");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  src: url("/images/reading-room/fonts/cormorant-medium-italic.woff") format("woff");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM Sans;
+  src: url("/images/reading-room/fonts/dm-sans.woff") format("woff");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.reading-room-page {
+  color-scheme: dark;
+  --ink: #110f12;
+  --panel: #1b171c;
+  --line: #3b3038;
+  --ivory: #f6efe8;
+  --muted: #c9bec4;
+  --rose: #e8aab3;
+  --soft: #e8c1c7;
+  --serif: Cormorant, Georgia, serif;
+  --sans: "DM Sans", Arial, sans-serif;
+}
+.reading-room-page *,
+.reading-room-page *::before,
+.reading-room-page *::after {
+  box-sizing: border-box;
+}
+html:has(.reading-room-page) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.25rem;
+}
+.reading-room-page {
+  margin: 0;
+  background: var(--ink);
+  color: var(--ivory);
+  font: 400 1rem/1.55 var(--sans);
+  text-rendering: optimizeLegibility;
+}
+body.reading-room-dialog-open {
+  overflow: hidden;
+}
+.reading-room-page button,
+.reading-room-page a {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.reading-room-page a {
+  color: inherit;
+  text-decoration: none;
+}
+.reading-room-page button {
+  color: inherit;
+  cursor: pointer;
+}
+.reading-room-page button:disabled {
+  cursor: default;
+}
+.reading-room-page :focus-visible {
+  outline: 2px solid #ffd4de;
+  outline-offset: 5px;
+}
+.reading-room-page h1,
+.reading-room-page h2,
+.reading-room-page h3,
+.reading-room-page p {
+  margin: 0;
+}
+.reading-room-page h1,
+.reading-room-page h2,
+.reading-room-page h3,
+.reading-room-page .room-brand,
+.reading-room-page .feature-name,
+.reading-room-page .card-title {
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.reading-room-page em {
+  color: var(--soft);
+  font-weight: 500;
+}
+.reading-room-page svg {
+  display: block;
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reading-room-page .symbol-set {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.reading-room-page .skip,
+.reading-room-page .sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.reading-room-page .sr-only {
+  top: 0;
+  left: 0;
+}
+.reading-room-page .skip:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  top: 8px;
+  left: 8px;
+  background: var(--ivory);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  z-index: 20;
+}
+.reading-room-page .shell {
+  width: min(1280px, calc(100% - clamp(48px, 10vw, 160px)));
+  margin-inline: auto;
+}
+.reading-room-page .room-site-header {
+  position: relative;
+  z-index: 3;
+  background: #100f11;
+  border-bottom: 1px solid #302a2f;
+}
+.reading-room-page .topbar {
+  height: 75px;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.reading-room-page .room-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  line-height: 1;
+  letter-spacing: -0.052em;
+  font-size: 2.1rem;
+}
+.reading-room-page .room-brand-mark {
+  width: 1.85rem;
+  height: 2.02rem;
+  color: var(--rose);
+  stroke-width: 1.5;
+}
+.reading-room-page #site-nav {
+  display: flex;
+  gap: clamp(1.4rem, 2.3vw, 2.8rem);
+  align-items: center;
+  margin: auto;
+}
+.reading-room-page .nav-login {
+  display: none;
+}
+.reading-room-page #site-nav a,
+.reading-room-page .login,
+.reading-room-page .small-cta,
+.reading-room-page .footer-inner a:not(.room-brand) {
+  font-size: 0.875rem;
+}
+.reading-room-page #site-nav a,
+.reading-room-page .login {
+  color: #d4c9d0;
+}
+.reading-room-page #site-nav a:hover,
+.reading-room-page .login:hover,
+.reading-room-page .footer-inner a:hover {
+  color: var(--rose);
+}
+.reading-room-page .account-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.reading-room-page .small-cta {
+  font-weight: 600;
+  border: 1px solid #a57d86;
+  color: #f3d4d8;
+  border-radius: 6px;
+  padding: 0.53rem 1rem;
+  background: #2d2027;
+  transition: background 0.2s;
+}
+.reading-room-page .small-cta:hover {
+  background: #4b323d;
+}
+.reading-room-page .icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.reading-room-page .icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.reading-room-page .menu-toggle {
+  display: none;
+}
+.reading-room-page .room-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #171116;
+  border-bottom: 1px solid #4a353e;
+}
+.reading-room-page .hero-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 20%;
+  overflow: hidden;
+}
+.reading-room-page .hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 67% 10%;
+  display: block;
+}
+.reading-room-page .hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #171116 0%,
+      rgba(23, 17, 22, 0.95) 9%,
+      rgba(23, 17, 22, 0.66) 26%,
+      rgba(23, 17, 22, 0.18) 49%,
+      transparent 64%
+    ),
+    linear-gradient(0deg, rgba(20, 14, 19, 0.67), transparent 25%, transparent 94%, rgba(15, 13, 17, 0.08));
+}
+.reading-room-page .hero-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(515px, 39.3vw, 635px);
+  padding-block: 3.75rem 3.9rem;
+}
+.reading-room-page .room-hero-copy {
+  width: 55%;
+  max-width: 670px;
+}
+.reading-room-page .room-eyebrow,
+.reading-room-page .mini-label,
+.reading-room-page .card-genre {
+  font: 600 0.765rem/1.3 var(--sans);
+  letter-spacing: 0.145em;
+  text-transform: uppercase;
+}
+.reading-room-page .room-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.reading-room-page .hero-kicker,
+.reading-room-page .section-label {
+  color: var(--rose);
+}
+.reading-room-page .kicker-line {
+  display: inline-flex;
+  position: relative;
+  width: 31px;
+  height: 1px;
+  background: #b4808d;
+}
+.reading-room-page .kicker-line::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #d29ca6;
+  transform: rotate(45deg);
+  right: 0;
+  top: -1.5px;
+}
+.reading-room-page .kicker-dot {
+  font-weight: 400;
+  color: #b4969d;
+  letter-spacing: 0;
+  margin-inline: -0.25rem;
+}
+.reading-room-page h1 {
+  font-size: clamp(5.1rem, 6.6vw, 7.4rem);
+  line-height: 0.91;
+  letter-spacing: -0.048em;
+  margin: 1.4rem 0 1.35rem;
+}
+.reading-room-page h1 em {
+  color: #ebb6bd;
+}
+.reading-room-page .deck,
+.reading-room-page .body-muted,
+.reading-room-page .room-intro,
+.reading-room-page .steps p {
+  color: var(--muted);
+}
+.reading-room-page .deck {
+  font-size: clamp(1.015rem, 1.18vw, 1.15rem);
+  line-height: 1.62;
+  max-width: 28.5rem;
+  text-wrap: pretty;
+}
+.reading-room-page .hero-actions,
+.reading-room-page .reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.reading-room-page .hero-actions {
+  margin-top: 1.65rem;
+}
+.reading-room-page .room-button {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.62rem;
+  padding: 0.74rem 1.3rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.reading-room-page .room-button svg {
+  width: 1.12rem;
+  height: 1.12rem;
+}
+.reading-room-page .primary {
+  background: var(--rose);
+  color: #26141c;
+  border-color: var(--rose);
+}
+.reading-room-page .primary:hover {
+  background: #f6c6cd;
+  border-color: #f6c6cd;
+  box-shadow: 0 2px 14px #e8aab31a;
+}
+.reading-room-page .secondary {
+  background: rgba(28, 22, 28, 0.82);
+  border-color: #68525c;
+  color: #eee3e9;
+}
+.reading-room-page .secondary:hover {
+  border-color: #bf939f;
+  background: #32252d;
+}
+.reading-room-page .control-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #c7b5be;
+  font-size: 0.855rem;
+  margin-top: 1rem;
+}
+.reading-room-page .control-note svg {
+  width: 15px;
+  height: 15px;
+  color: #d5acb6;
+}
+.reading-room-page .hero-feature {
+  position: absolute;
+  right: 0;
+  bottom: 2.15rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  border: 0;
+  color: var(--ivory);
+  background: linear-gradient(90deg, transparent, #17111688);
+  border-radius: 4px;
+  text-align: left;
+  padding: 0.45rem 0.65rem 0.45rem 0;
+  text-shadow: 0 1px 6px #100c10;
+}
+.reading-room-page .feature-rule {
+  width: 33px;
+  height: 1px;
+  background: #d0b1b8;
+}
+.reading-room-page .hero-feature .mini-label {
+  font-size: 0.67rem;
+  letter-spacing: 0.16em;
+  color: #e0c6cd;
+}
+.reading-room-page .mini-label,
+.reading-room-page .feature-name {
+  display: block;
+}
+.reading-room-page .feature-name {
+  margin-top: 1px;
+  font-style: italic;
+  font-size: 1.38rem;
+  line-height: 1.15;
+}
+.reading-room-page .hero-feature > svg {
+  width: 1.22rem;
+  height: 1.22rem;
+  margin-left: 0.15rem;
+  color: #e4c2c9;
+}
+.reading-room-page .hero-feature:hover .feature-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reading-room-page .reading-room {
+  padding: clamp(3rem, 4.25vw, 4.65rem) 0 clamp(3.8rem, 5.5vw, 6.05rem);
+  background: linear-gradient(165deg, #171317, #121013 63%);
+}
+.reading-room-page .room-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.75rem;
+}
+.reading-room-page .section-label {
+  font-size: 0.765rem;
+  gap: 0.62rem;
+  margin-bottom: 0.65rem;
+}
+.reading-room-page .section-label svg {
+  width: 17px;
+  height: 17px;
+}
+.reading-room-page h2 {
+  font-size: clamp(3rem, 4.3vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.044em;
+}
+.reading-room-page .room-intro {
+  max-width: 23.2rem;
+  line-height: 1.56;
+  font-size: 1rem;
+  margin-bottom: 0.15rem;
+}
+.reading-room-page .story-grid,
+.reading-room-page .steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 1.7vw, 1.6rem);
+}
+.reading-room-page .story-card {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  background: #20191e;
+  border: 1px solid #4b3941;
+  border-radius: 9px;
+  padding: 0;
+  text-align: left;
+  color: var(--ivory);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+  isolation: isolate;
+}
+.reading-room-page .story-card:hover {
+  transform: translateY(-3px);
+  border-color: #a87b87;
+}
+.reading-room-page .story-card:focus-visible {
+  outline-offset: 4px;
+}
+.reading-room-page .cover {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.04/1;
+  background: #241b23;
+}
+.reading-room-page .cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+  transition: transform 0.38s;
+}
+.reading-room-page .cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #20191e 0%, rgba(32, 25, 30, 0.3) 13%, transparent 42%);
+}
+.reading-room-page .story-card:hover .cover img {
+  transform: scale(1.035);
+}
+.reading-room-page .card-foot {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 0.2rem 1.5rem 1.25rem;
+}
+.reading-room-page .card-genre {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e3a6b2;
+  font-size: 0.73rem;
+  letter-spacing: 0.12em;
+}
+.reading-room-page .card-genre i {
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.reading-room-page .letter .card-genre {
+  color: #e0bc91;
+}
+.reading-room-page .stars .card-genre {
+  color: #b9c9de;
+}
+.reading-room-page .card-title {
+  font-size: clamp(1.7rem, 2.12vw, 2.25rem);
+  letter-spacing: -0.027em;
+  line-height: 1.1;
+  margin: 0.35rem 0 1rem;
+}
+.reading-room-page .card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.44rem;
+  color: #d4c2cb;
+  font-size: 0.85rem;
+}
+.reading-room-page .card-action {
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.reading-room-page .card-action > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.44rem;
+  white-space: nowrap;
+}
+.reading-room-page .card-action > span svg {
+  width: 0.94rem;
+  height: 0.94rem;
+}
+.reading-room-page .card-action .card-pattern {
+  width: clamp(45px, 6.2vw, 85px);
+  height: 21px;
+  --vibration: #d9a2b0;
+  --movement: #98bcd5;
+  opacity: 0.92;
+}
+.reading-room-page .card-pattern polyline {
+  vector-effect: non-scaling-stroke;
+}
+.reading-room-page .card-pattern .pattern-vibration,
+.reading-room-page .card-pattern .pattern-movement {
+  stroke-width: 1.35;
+}
+.reading-room-page .card-pattern .pattern-movement {
+  stroke-dasharray: 2.5 2.5;
+}
+@media (max-width: 365px) {
+  .reading-room-page .card-action .card-pattern {
+    width: 38px;
+    height: 18px;
+  }
+}
+.reading-room-page .section-space {
+  padding-block: clamp(3.8rem, 6vw, 6.6rem);
+  border-top: 1px solid var(--line);
+}
+.reading-room-page .how {
+  background: #131114;
+}
+.reading-room-page .steps {
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  gap: 2.5rem;
+}
+.reading-room-page .steps li {
+  position: relative;
+  border-top: 1px solid #50414b;
+  padding-top: 1.5rem;
+}
+.reading-room-page .steps li::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -3px;
+  left: 1px;
+  width: 5px;
+  height: 5px;
+  background: #b68591;
+  transform: rotate(45deg);
+}
+.reading-room-page .step-icon {
+  width: 1.55rem;
+  height: 1.55rem;
+  color: var(--rose);
+  margin-bottom: 1rem;
+}
+.reading-room-page .steps h3 {
+  font-size: clamp(1.75rem, 2.3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.55rem;
+}
+.reading-room-page .steps p {
+  max-width: 33ch;
+  line-height: 1.65;
+}
+.reading-room-page .start-reading {
+  border-top: 1px solid #513a45;
+  background: radial-gradient(ellipse at 18% 100%, #34232c, transparent 70%), #1c161c;
+}
+.reading-room-page .start-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: clamp(3rem, 5.1vw, 5rem);
+}
+.reading-room-page .start-inner h2 {
+  text-wrap: balance;
+}
+.reading-room-page .start-inner h2 em {
+  white-space: nowrap;
+}
+.reading-room-page .start-inner p {
+  margin-top: 0.65rem;
+  color: var(--muted);
+}
+.reading-room-page .start-inner .room-button {
+  flex-shrink: 0;
+}
+.reading-room-page footer {
+  border-top: 1px solid var(--line);
+  background: #0e0d10;
+}
+.reading-room-page .footer-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding-block: 2rem;
+  color: #c6b8c0;
+}
+.reading-room-page .footer-inner .room-brand {
+  color: var(--ivory);
+  font-size: 1.8rem;
+}
+.reading-room-page .footer-inner p {
+  font-size: 0.85rem;
+  padding-left: 1.4rem;
+  border-left: 1px solid var(--line);
+}
+.reading-room-page .footer-inner div {
+  margin-left: auto;
+  display: flex;
+  gap: 1.6rem;
+}
+.reading-room-page dialog {
+  width: min(570px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2.5rem);
+  padding: 0;
+  border: 1px solid #67505d;
+  border-radius: 12px;
+  color: var(--ivory);
+  background: #1b161d;
+  box-shadow: 0 30px 100px #000a;
+  overscroll-behavior: contain;
+}
+.reading-room-page dialog::backdrop {
+  background: rgba(11, 8, 13, 0.78);
+  backdrop-filter: blur(5px);
+}
+.reading-room-page .reader-banner {
+  position: relative;
+  height: clamp(130px, 23vh, 210px);
+  background: #30252d;
+}
+.reading-room-page .reader-banner img,
+.reading-room-page .banner-overlay {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 43%;
+}
+.reading-room-page .banner-overlay {
+  background: linear-gradient(0deg, #1b161d 0%, #1b161dbf 30%, transparent 90%);
+}
+.reading-room-page .reader-identity {
+  position: absolute;
+  bottom: 0;
+  left: clamp(1.3rem, 5vw, 2rem);
+  right: 1.1rem;
+}
+.reading-room-page .reader-identity .room-eyebrow {
+  color: #ffe0e4;
+  font-size: 0.72rem;
+  margin-bottom: 0.4rem;
+}
+.reading-room-page .reader-identity h2 {
+  font-size: clamp(2.25rem, 7vw, 3.25rem);
+}
+.reading-room-page #sample-close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  background: #171116dc;
+  border: 1px solid #78646f;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+.reading-room-page .reader-body {
+  padding: 1.45rem clamp(1.3rem, 5vw, 2rem) 1.2rem;
+}
+.reading-room-page .reader-count {
+  color: #dcb0bb;
+  font-size: 0.73rem;
+}
+.reading-room-page #sample-text {
+  font: 500 clamp(1.4rem, 3.8vw, 1.65rem) / 1.3 var(--serif);
+  margin: 0.6rem 0 1.1rem;
+  min-height: 5.35em;
+}
+.reading-room-page .reader-actions {
+  margin-top: 1.1rem;
+  justify-content: space-between;
+}
+.reading-room-page .reader-actions .room-button {
+  font-size: 0.875rem;
+  min-height: 41px;
+}
+.reading-room-page .reader-actions button:disabled {
+  opacity: 0.38;
+}
+.reading-room-page .sample-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: #baacb5;
+  margin-top: 0.8rem;
+}
+@media (min-width: 1650px) {
+  .reading-room-page .hero-art {
+    left: 26%;
+  }
+}
+@media (max-width: 980px) {
+  .reading-room-page .topbar {
+    height: 66px;
+    gap: 1rem;
+  }
+  .reading-room-page #site-nav {
+    gap: 1.2rem;
+  }
+  .reading-room-page .account-links {
+    gap: 1rem;
+  }
+  .reading-room-page .hero-inner {
+    min-height: 500px;
+  }
+  .reading-room-page .room-hero-copy {
+    width: 58%;
+  }
+  .reading-room-page .hero-art {
+    left: 14%;
+  }
+  .reading-room-page h1 {
+    font-size: clamp(4.65rem, 8.05vw, 5.2rem);
+  }
+  .reading-room-page .deck {
+    max-width: 25.6rem;
+  }
+  .reading-room-page .hero-feature {
+    bottom: 1.45rem;
+  }
+  .reading-room-page .room-intro {
+    max-width: 19rem;
+  }
+  .reading-room-page .hero-actions {
+    gap: 0.6rem;
+  }
+  .reading-room-page .card-foot {
+    padding-inline: 1rem;
+  }
+  .reading-room-page .steps {
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 780px) {
+  .reading-room-page .shell {
+    width: calc(100% - 2.75rem);
+  }
+  .reading-room-page .menu-toggle {
+    display: inline-grid;
+  }
+  .reading-room-page .topbar {
+    justify-content: space-between;
+  }
+  .reading-room-page .room-brand {
+    font-size: 1.9rem;
+  }
+  .reading-room-page #site-nav {
+    display: none;
+    position: absolute;
+    right: 1.375rem;
+    top: calc(100% - 1px);
+    width: 210px;
+    border: 1px solid #51424d;
+    border-radius: 0 0 7px 7px;
+    padding: 0.45rem;
+    box-shadow: 0 12px 30px #0006;
+    background: #1b171c;
+  }
+  .reading-room-page #site-nav.is-open {
+    display: grid;
+    gap: 0;
+  }
+  .reading-room-page #site-nav a {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border-radius: 4px;
+  }
+  .reading-room-page #site-nav a:hover {
+    background: #32252d;
+  }
+  .reading-room-page #site-nav .nav-login {
+    display: none;
+  }
+  .reading-room-page .hero-inner {
+    min-height: 490px;
+  }
+  .reading-room-page .room-hero-copy {
+    width: 66%;
+  }
+  .reading-room-page .hero-art {
+    left: 6%;
+  }
+  .reading-room-page .hero-art::after {
+    background:
+      linear-gradient(90deg, #171116 0%, #171116ee 18%, #171116a3 42%, #17111615 77%),
+      linear-gradient(0deg, #130e1390, transparent 35%);
+  }
+  .reading-room-page .hero-feature {
+    gap: 0.55rem;
+  }
+  .reading-room-page .feature-rule {
+    width: 15px;
+  }
+  .reading-room-page .feature-name {
+    font-size: 1.15rem;
+  }
+  .reading-room-page .room-head {
+    gap: 1.3rem;
+  }
+  .reading-room-page .room-intro {
+    max-width: 17rem;
+    font-size: 0.95rem;
+  }
+  .reading-room-page .story-grid {
+    gap: 0.7rem;
+  }
+  .reading-room-page .card-title {
+    font-size: 1.6rem;
+  }
+  .reading-room-page .card-genre {
+    font-size: 0.67rem;
+  }
+  .reading-room-page .cover {
+    aspect-ratio: 1.65;
+  }
+  .reading-room-page .steps {
+    gap: 1.2rem;
+  }
+  .reading-room-page .steps p {
+    font-size: 1rem;
+  }
+  .reading-room-page .footer-inner {
+    gap: 1rem;
+  }
+}
+@media (max-width: 600px) {
+  html:has(.reading-room-page) {
+    scroll-padding-top: 1rem;
+  }
+  .reading-room-page .shell {
+    width: calc(100% - 2.5rem);
+  }
+  .reading-room-page .topbar {
+    height: 62px;
+  }
+  .reading-room-page .room-brand {
+    font-size: 1.85rem;
+    gap: 0.2rem;
+  }
+  .reading-room-page .room-brand-mark {
+    width: 1.65rem;
+    height: 1.8rem;
+  }
+  .reading-room-page .account-links {
+    gap: 0.65rem;
+  }
+  .reading-room-page .account-links .small-cta {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .reading-room-page .login {
+    display: none;
+  }
+  .reading-room-page #site-nav .nav-login {
+    display: block;
+    border-top: 1px solid var(--line);
+  }
+  .reading-room-page .small-cta {
+    white-space: nowrap;
+  }
+  .reading-room-page .menu-toggle {
+    border: 0;
+    width: 32px;
+    height: 40px;
+  }
+  .reading-room-page .menu-toggle svg {
+    width: 19px;
+    height: 19px;
+  }
+  .reading-room-page .hero-inner {
+    padding: 9.75rem 0 2.15rem;
+    min-height: 0;
+  }
+  .reading-room-page .room-hero-copy {
+    width: 100%;
+    max-width: 450px;
+  }
+  .reading-room-page .hero-art {
+    inset: 0 0 auto;
+    height: 83%;
+  }
+  .reading-room-page .hero-art img {
+    object-position: 70% 20%;
+  }
+  .reading-room-page .hero-art::after {
+    background:
+      linear-gradient(
+        0deg,
+        #171116 0%,
+        rgba(23, 17, 22, 0.93) 15%,
+        rgba(23, 17, 22, 0.72) 39%,
+        rgba(23, 17, 22, 0.1) 72%
+      ),
+      linear-gradient(90deg, #171116a6 0%, transparent 82%);
+  }
+  .reading-room-page .hero-kicker {
+    font-size: 0.71rem;
+    gap: 0.6rem;
+  }
+  .reading-room-page h1 {
+    font-size: clamp(2.75rem, 14.8vw, 4.55rem);
+    letter-spacing: -0.047em;
+    line-height: 0.91;
+    margin: 0.9rem 0 1rem;
+  }
+  .reading-room-page .deck {
+    font-size: 1rem;
+    line-height: 1.55;
+    max-width: 36ch;
+    color: #d7cdd3;
+  }
+  .reading-room-page .hero-actions {
+    margin-top: 1.2rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .reading-room-page .hero-actions .room-button {
+    white-space: nowrap;
+    padding-inline: 0.78rem;
+  }
+  .reading-room-page .room-button {
+    min-height: 44px;
+    padding: 0.65rem 0.95rem;
+    font-size: 0.9rem;
+  }
+  .reading-room-page .control-note {
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+  }
+  .reading-room-page .hero-feature {
+    display: none;
+  }
+  .reading-room-page .reading-room {
+    padding: 2.5rem 0 3.1rem;
+  }
+  .reading-room-page .room-head {
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+  .reading-room-page .room-head h2,
+  .reading-room-page .section-space h2 {
+    font-size: clamp(2.8rem, 10vw, 3.6rem);
+  }
+  .reading-room-page .room-intro {
+    max-width: 36ch;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+  }
+  .reading-room-page .section-label {
+    margin-bottom: 0.45rem;
+    font-size: 0.71rem;
+  }
+  .reading-room-page .story-grid {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .reading-room-page .story-card {
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    align-items: stretch;
+    min-height: 127px;
+  }
+  .reading-room-page .cover {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+  .reading-room-page .cover img {
+    position: absolute;
+    inset: 0;
+    object-position: 50% 48%;
+  }
+  .reading-room-page .cover::after {
+    background: linear-gradient(90deg, transparent 70%, #20191e55);
+  }
+  .reading-room-page .card-foot {
+    justify-content: center;
+    padding: 0.9rem 1rem;
+  }
+  .reading-room-page .card-title {
+    font-size: 1.65rem;
+    margin: 0.3rem 0 0.6rem;
+  }
+  .reading-room-page .card-genre {
+    font-size: 0.68rem;
+  }
+  .reading-room-page .card-action {
+    font-size: 0.8rem;
+  }
+  .reading-room-page .section-space {
+    padding-block: 3rem;
+  }
+  .reading-room-page .steps {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .reading-room-page .steps {
+    margin-top: 1.3rem;
+  }
+  .reading-room-page .steps li {
+    padding: 1rem 0 0 2.2rem;
+  }
+  .reading-room-page .step-icon {
+    position: absolute;
+    left: 0;
+    top: 1.3rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+  }
+  .reading-room-page .steps h3 {
+    font-size: 1.8rem;
+  }
+  .reading-room-page .steps p {
+    max-width: 45ch;
+  }
+  .reading-room-page .start-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.35rem;
+  }
+  .reading-room-page .start-inner h2 {
+    font-size: clamp(2.7rem, 10.8vw, 3.6rem);
+  }
+  .reading-room-page .footer-inner {
+    flex-wrap: wrap;
+    gap: 0.65rem 1.1rem;
+    padding-block: 1.65rem;
+  }
+  .reading-room-page .footer-inner div {
+    margin: 0;
+    width: 100%;
+    gap: 1.25rem;
+  }
+  .reading-room-page .footer-inner p {
+    padding-left: 1rem;
+  }
+  .reading-room-page dialog {
+    max-height: calc(100dvh - 1rem);
+    width: min(570px, calc(100% - 1rem));
+  }
+  .reading-room-page .reader-banner {
+    height: 145px;
+  }
+  .reading-room-page .reader-body {
+    padding-top: 1rem;
+  }
+  .reading-room-page .reader-actions .room-button {
+    padding: 0.6rem 0.8rem;
+  }
+}
+@media (max-width: 365px) {
+  .reading-room-page .shell {
+    width: calc(100% - 2rem);
+  }
+  .reading-room-page .topbar {
+    gap: 0.3rem;
+  }
+  .reading-room-page .topbar .room-brand {
+    font-size: 1.65rem;
+  }
+  .reading-room-page .account-links {
+    gap: 0.15rem;
+  }
+  .reading-room-page .menu-toggle {
+    width: 28px;
+  }
+  .reading-room-page .hero-actions {
+    flex-wrap: wrap;
+  }
+  .reading-room-page .hero-inner {
+    padding-top: 8.25rem;
+  }
+  .reading-room-page .hero-actions .room-button {
+    font-size: 0.84rem;
+    padding-inline: 0.64rem;
+  }
+  .reading-room-page .hero-actions .room-button svg {
+    display: none;
+  }
+  .reading-room-page .account-links .small-cta {
+    font-size: 0.74rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.reading-room-page) {
+    scroll-behavior: auto;
+  }
+  .reading-room-page *,
+  .reading-room-page *::before,
+  .reading-room-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.reading-room-page .pattern-panel {
+  --vibration: #ecabb8;
+  --movement: #8fc9ee;
+  padding: 1rem 1.1rem 0.85rem;
+  border: 1px solid #513f4b;
+  border-radius: 8px;
+  background: #251d25;
+}
+
+.reading-room-page .pattern-heading,
+.reading-room-page .pattern-legend,
+.reading-room-page .pattern-legend span,
+.reading-room-page .pattern-play {
+  display: flex;
+  align-items: center;
+}
+
+.reading-room-page .pattern-heading {
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.reading-room-page .pattern-heading .mini-label {
+  color: #d2b6c2;
+  font-size: 0.73rem;
+}
+.reading-room-page #sample-pattern-name {
+  margin: 0.15rem 0 0;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.reading-room-page .pattern-panel #sample-rhythm {
+  color: #ddd0d8;
+  margin: 0.55rem 0 0.65rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.reading-room-page .pattern-play {
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.45rem 0.7rem;
+  color: #f2d3db;
+  background: #382831;
+  border: 1px solid #745462;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.reading-room-page .pattern-play:hover {
+  border-color: #cb98a7;
+  background: #48343e;
+}
+.reading-room-page .pattern-play svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.7;
+}
+.reading-room-page .pattern-play svg path {
+  fill: currentColor;
+}
+
+.reading-room-page .pattern-plot {
+  display: block;
+  width: 100%;
+  height: 88px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #201920, #1b161c);
+  stroke: none;
+}
+.reading-room-page .pattern-plot * {
+  vector-effect: non-scaling-stroke;
+}
+.reading-room-page .pattern-grid {
+  stroke: #453641;
+  stroke-width: 0.8;
+  fill: none;
+}
+.reading-room-page .pattern-vibration,
+.reading-room-page .pattern-movement {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reading-room-page .pattern-vibration {
+  stroke: var(--vibration);
+}
+.reading-room-page .pattern-movement {
+  stroke: var(--movement);
+  stroke-width: 2.1;
+  stroke-dasharray: 4 4;
+}
+.reading-room-page .pattern-vibration-dot,
+.reading-room-page .pattern-movement-dot {
+  stroke: #211720;
+  stroke-width: 1;
+}
+.reading-room-page .pattern-vibration-dot {
+  fill: var(--vibration);
+}
+.reading-room-page .pattern-movement-dot {
+  fill: var(--movement);
+}
+.reading-room-page .pattern-axis {
+  position: relative;
+  padding: 0.15rem 0 0.4rem;
+  color: #c6b4c0;
+  font-size: 0.75rem;
+}
+.reading-room-page #sample-now {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.reading-room-page .pattern-legend {
+  gap: 0.45rem 1.1rem;
+  flex-wrap: wrap;
+}
+.reading-room-page .pattern-legend span {
+  gap: 0.45rem;
+  color: #e9dce3;
+  font-size: 0.875rem;
+}
+.reading-room-page .pattern-legend i {
+  display: inline-block;
+  width: 1.15rem;
+  border-top: 2px solid var(--vibration);
+}
+.reading-room-page .pattern-legend .legend-movement {
+  border-color: var(--movement);
+  border-top-style: dashed;
+}
+.reading-room-page .pattern-footnote {
+  margin: 0.28rem 0 0;
+  color: #c5b5c0;
+  font-size: 0.8125rem;
+}
+@media (max-width: 600px) {
+  .reading-room-page .pattern-panel {
+    padding: 0.8rem 0.85rem;
+  }
+  .reading-room-page .pattern-heading {
+    gap: 0.5rem;
+  }
+  .reading-room-page #sample-pattern-name {
+    font-size: 1.55rem;
+  }
+  .reading-room-page .pattern-plot {
+    height: 70px;
+  }
+  .reading-room-page .pattern-play {
+    font-size: 0.8125rem;
+    padding-inline: 0.55rem;
+  }
+}
+@media (max-height: 760px) {
+  .reading-room-page #sample-dialog .reader-banner {
+    height: 105px;
+  }
+  .reading-room-page #sample-dialog #sample-text {
+    min-height: 0;
+  }
+}
+
+.reading-room-page dialog {
+  margin: auto;
+}
+.reading-room-page .footer-inner div {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.reading-room-page .privacy-choices {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.reading-room-page .privacy-choices:hover {
+  color: var(--rose);
+}
+
+.reading-room-page + .website-experience {
+  color-scheme: dark;
+}
+.reading-room-page + .website-experience :is(.experience-banner, .experience-dialog) {
+  background: #201a20;
+  color: #f6efe8;
+  border-color: #6b5360;
+}
+.reading-room-page + .website-experience :is(.experience-detail, .cookie-category-required) {
+  color: #d0c0ca;
+}
+.reading-room-page + .website-experience :is(.experience-choice, .experience-manage, .experience-done) {
+  background: #33252f;
+  color: #f3d3dc;
+  border-color: #967181;
+}
+.reading-room-page + .website-experience :is(.experience-choice, .experience-manage):hover:not(:disabled) {
+  background: #45303d;
+}
+.reading-room-page + .website-experience :focus-visible {
+  outline-color: #f2b5c3;
+}
+.reading-room-page + .website-experience .cookie-category {
+  border-color: #584653;
+}
+.reading-room-page + .website-experience input {
+  accent-color: #e8aab3;
+}

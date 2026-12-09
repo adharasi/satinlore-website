@@ -7,6 +7,7 @@
     "nodejs_compat"
   ],
   "workers_dev": false,
+  "keep_vars": true,
   "preview_urls": false,
   "triggers": { "crons": ["* * * * *"] },
   "routes": [
@@ -31,6 +32,8 @@
     }
   ],
   "vars": {
+    "MARKETING_LAUNCH_ENABLED": "false",
+    "MARKETING_BILLING_ENABLED": "false",
     "PUBLIC_SITE_ORIGIN": "https://satinlore.com",
     "SES_REGION": "eu-north-1",
     "SES_FROM_EMAIL": "Satinlore <team@satinlore.com>",
