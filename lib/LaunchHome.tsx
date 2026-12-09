@@ -1,116 +1,509 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import SiteMetrics from "@/lib/SiteMetrics";
 import WebsiteExperience from "@/lib/WebsiteExperience";
+import AfterHoursHome from "@/lib/AfterHoursHome";
 import { OPEN_PRIVACY_EVENT } from "@/lib/experience-client";
-import { LAUNCH_LAYOUT } from "@/lib/experience-layout.mjs";
+import { READING_ROOM_LAYOUT } from "@/lib/experience-layout.mjs";
 import { READER_BILLING_URL, READER_LOGIN_URL, READER_SIGNUP_URL } from "@/lib/launch-marketing";
-import "@/app/launch.css";
+import { mountReadingRoom } from "@/lib/reading-room.mjs";
+import "@/app/reading-room.css";
 
-export default function LaunchHome({ billing = false, preview = false }: { billing?: boolean; preview?: boolean }) {
-  const link = (href: string) => preview ? undefined : href;
-  return <div className="launch-page" data-experience-layout={LAUNCH_LAYOUT} inert={preview}>
-    {!preview && <SiteMetrics />}
-    <a className="skip" href={link("#main")}>Skip to content</a>
-      <header className="wrap topbar">
-        <a className="wordmark" href={link("#main")}>SatinLore</a>
-        <nav aria-label="Main navigation"><ul>
-          <li><a href={link("#how-it-works")}>How it works</a></li>
-          <li><a href={link("#setup")}>Toy setup</a></li>
-          <li><a href={link("#guides")}>Guides</a></li>
-          <li><a href={link("#pricing")}>Pricing</a></li>
-        </ul></nav>
-        <a className="login" href={link(READER_LOGIN_URL)}>Sign in</a>
-      </header>
-      <main id="main" className="wrap">
-        <section data-experience-section="hero" className="hero" aria-labelledby="hero-title">
-          <img className="hero-photo" src="/images/landing/after-hours.webp" alt="" width="1536" height="1024" fetchPriority="high" />
-          <div>
-            <h1 id="hero-title">Read it. <em>Feel it.</em></h1>
-            <p className="hero-copy">Add a story. SatinLore changes the rhythm and strength of a compatible toy to match the story as you read.</p>
-            <div className="actions">
-              <a className="button primary" data-metric-cta="hero" href={link(READER_SIGNUP_URL)}>Create an account</a>
-              <a className="button" href={link("#how-it-works")}>See how it works</a>
+export default function LaunchHome({
+  billing = false,
+  preview = false,
+  historical = false,
+}: {
+  billing?: boolean;
+  preview?: boolean;
+  historical?: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (root.current) return mountReadingRoom(root.current, preview);
+  }, [preview, historical]);
+  if (historical) return <AfterHoursHome preview />;
+  const link = (href: string) => (preview ? undefined : href);
+  return (
+    <>
+      <div
+        ref={root}
+        className="reading-room-page"
+        data-experience-layout={READING_ROOM_LAYOUT}
+        inert={preview}
+      >
+        <svg width="0" height="0" className="symbol-set" aria-hidden="true">
+          <defs>
+            <symbol id="i-book" viewBox="0 0 24 24">
+              <path d="M12 6.4C9.4 4.5 5.8 4.1 2.5 5v14.1c3.7-.9 7-.3 9.5 1.3m0-14c2.6-1.9 6.2-2.3 9.5-1.4v14.1c-3.7-.9-7-.3-9.5 1.3v-14Z" />
+            </symbol>
+            <symbol id="i-mark" viewBox="0 0 37 37">
+              <path d="M27.1 3.8c-9.5 0-18.8 6.9-18.8 14.5 0 6.2 9.5 6.6 9.5 10.7 0 2.4-3.6 4-8.7 3.6M27.1 3.8c-2 6.6-8.3 12.5-13.1 14.6-6.6 2.8-8.1 7.7-4.9 14.2 11.2 0 20.5-7.5 20.5-14.3 0-4.4-4.1-5.8-8.5-7.2" />
+            </symbol>
+            <symbol id="i-sliders" viewBox="0 0 24 24">
+              <path d="M3 7h7m4 0h7M3 17h3m4 0h11" />
+              <circle cx="12" cy="7" r="2" />
+              <circle cx="8" cy="17" r="2" />
+            </symbol>
+            <symbol id="i-pair" viewBox="0 0 24 24">
+              <path d="m9 8 7-6v20l-7-6m-5 3L16 7M4 5l12 12" />
+            </symbol>
+            <symbol id="i-wave" viewBox="0 0 24 24">
+              <path d="M2 10v4m4-7v10m4-14v18m4-14v10m4-12v14m4-9v4" />
+            </symbol>
+            <symbol id="i-close" viewBox="0 0 24 24">
+              <path d="m5 5 14 14M19 5 5 19" />
+            </symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24">
+              <path d="M3 7h18M3 12h18M3 17h18" />
+            </symbol>
+            <symbol id="i-quill" viewBox="0 0 24 24">
+              <path d="M4 20c4-1.5 5-2.8 8-6m-5 3C7 9 13 4 21 3c-1.2 5.9-3.8 11-9.2 13l-4.8 1ZM13.5 10l-4.6 5.3" />
+            </symbol>
+          </defs>
+        </svg>
+        <a href={link("#main")} className="skip">
+          Skip to content
+        </a>
+        <header className="room-site-header" id="top">
+          <div className="shell topbar">
+            <a className="room-brand" href={link("#top")} aria-label="SatinLore home">
+              <svg className="room-brand-mark" aria-hidden="true">
+                <use href="#i-mark" />
+              </svg>
+              <span>SatinLore</span>
+            </a>
+            <nav id="site-nav" aria-label="Main navigation">
+              <a href={link("#reading-room")}>Reading room</a>
+              <a href={link("#how-it-works")}>How it works</a>
+              <a className="nav-login" href={link(READER_LOGIN_URL)}>
+                Sign in
+              </a>
+            </nav>
+            <div className="account-links">
+              <a className="login" href={link(READER_LOGIN_URL)}>
+                Sign in
+              </a>
+              <a className="small-cta" data-metric-cta="header" href={link(READER_SIGNUP_URL)}>
+                Create account
+              </a>
+              <button
+                className="menu-toggle icon-btn"
+                type="button"
+                aria-label="Open navigation"
+                aria-controls="site-nav"
+                aria-expanded="false"
+              >
+                <svg aria-hidden="true">
+                  <use href="#i-menu" />
+                </svg>
+              </button>
             </div>
-            <p className="age">For adults 18+</p>
           </div>
-          <figure className="reader" aria-label="Example of the SatinLore reader">
-            <p className="reader-name">The Last Train</p>
-            <p className="passage">Rain tapped on the station roof. The last train was already late.</p>
-            <p className="passage"><mark>Her hand found his on the bench. He turned his palm to meet hers.</mark></p>
-            <div className="trace" aria-hidden="true">
-              {[20, 30, 24, 42, 57, 44, 64, 86, 66, 54, 40, 31].map((height, index) => <i key={index} style={{height: height + "%"}} />)}
+        </header>
+        <main id="main">
+          <section className="room-hero" aria-labelledby="hero-title" data-experience-section="hero">
+            <div className="hero-art">
+              <img
+                src="/images/reading-room/hero.webp"
+                alt=""
+                width="1536"
+                height="1024"
+                fetchPriority="high"
+              />
             </div>
-            <div className="preview-controls" aria-hidden="true"><span>Pause</span><span>Stop</span></div>
-            <figcaption>Reading and playback controls in SatinLore.</figcaption>
-          </figure>
-        </section>
-        <section data-experience-section="steps" className="section" id="how-it-works" aria-labelledby="how-title">
-          <h2 id="how-title">From page to pulse</h2>
-          <ol className="steps">
-            <li><h3>Add a story</h3><p>Paste your text, upload a file or import a public AO3 link.</p></li>
-            <li><h3>Connect your toy</h3><p>Pair a compatible toy. Try a short check and set how strong it can go.</p></li>
-            <li><h3>Read</h3><p>Start when you’re ready. The rhythm changes with the story. Pause or stop from the reader.</p></li>
-          </ol>
-        </section>
-        <section data-experience-section="guides" className="section" id="guides" aria-labelledby="guides-title">
-          <h2 id="guides-title">Get ready to read</h2>
-          <ul className="guide-list">
-            <li><h3><a href={link("#ao3")}>Import from AO3</a></h3><p>Open a public work or chapter in the reader.</p></li>
-            <li><h3><a href={link("#setup")}>Set up Lovense</a></h3><p>Pair your toy and check that it starts and stops.</p></li>
-            <li><h3><a href={link("#controls")}>Use the reading controls</a></h3><p>Set your limit and change the strength as you read.</p></li>
-          </ul>
-        </section>
-        <section data-experience-section="controls" className="section two-col" aria-labelledby="setup-title">
-          <div>
-            <h2 id="setup-title">Bring your story. Keep control.</h2>
-            <p className="intro">A new story stays in your browser session until you choose to save it. To keep it for later, save it on this browser or to your account.</p>
-          </div>
-          <div>
-            <article className="guide-detail" id="ao3"><h3>Import a public AO3 link</h3><p>Copy the work or chapter link. In SatinLore, select <strong>Add a story</strong>, then <strong>Use a link</strong>. If the work needs a login, you can bring text you have permission to use or upload its saved AO3 HTML file.</p></article>
-            <article className="guide-detail" id="setup"><h3>Pair a compatible toy</h3><p>Connect your toy in Lovense Remote. In SatinLore, choose <strong>Toy setup</strong> and follow the steps. Pick your toy and use the short check. Your setup lists the movements it can control.</p></article>
-            <article className="guide-detail" id="controls"><h3>Set the strength as you read</h3><p>Choose your highest level before you start. Use the reading controls to go lower or higher within that limit. Pause or Stop whenever you want.</p></article>
-          </div>
-        </section>
-        <section data-experience-section="faq" className="section two-col faq" id="faq" aria-labelledby="faq-title">
-          <h2 id="faq-title">Before you start</h2>
-          <div>
-            <details data-experience-faq="0" open><summary>What does SatinLore do?</summary><p>It’s a reader for stories you bring. Connect a compatible toy, and SatinLore matches its rhythm and strength to the story as you read.</p></details>
-            <details data-experience-faq="1"><summary>Do I set each vibration myself?</summary><p>No. SatinLore changes the pattern for you. You can lower or raise the strength, pause or stop.</p></details>
-            <details data-experience-faq="2"><summary>Which toys work?</summary><p>Use a compatible connected toy for playback. The Lovense setup guide explains how to check which movements your connection supports.</p></details>
-            <details data-experience-faq="3"><summary>Can I read without a toy?</summary><p>Yes. Open your story and read it in your browser. You need a compatible toy for synced playback.</p></details>
-            <details data-experience-faq="4"><summary>Where do I get stories?</summary><p>Bring stories you wrote or have permission to use. Paste the text, upload a supported file or import a public AO3 link.</p></details>
-          </div>
-        </section>
-        <section data-experience-section="pricing" className="section two-col" id="pricing" aria-labelledby="pricing-title">
-          <div>
-            <span id="waitlist" aria-hidden="true" /><span id="early-access" aria-hidden="true" />
-            <h2 id="pricing-title">Start reading for free</h2>
-            <p className="intro">Create an account to bring your stories and save the ones you want to keep.</p>
-            <div className="actions">
-              <a className="button primary" data-metric-cta="controls" href={link(READER_SIGNUP_URL)}>Create an account</a>
-              {billing && <a className="button" href={link(READER_BILLING_URL)}>Plans and billing</a>}
+            <div className="shell hero-inner">
+              <div className="room-hero-copy">
+                <p className="room-eyebrow hero-kicker">
+                  <span className="kicker-line" aria-hidden="true"></span>Immersive erotica{" "}
+                  <span className="kicker-dot" aria-hidden="true">
+                    /
+                  </span>{" "}
+                  18+
+                </p>
+                <h1 id="hero-title">
+                  Read the story.
+                  <br />
+                  <em>Feel every turn.</em>
+                </h1>
+                <p className="deck">
+                  Add your story and connect your toy. As you read, SatinLore automatically changes the
+                  pattern to match the scene, from slow waves to quick pulses.
+                </p>
+                <div className="hero-actions">
+                  <a className="room-button primary" data-metric-cta="hero" href={link(READER_SIGNUP_URL)}>
+                    <svg aria-hidden="true">
+                      <use href="#i-book" />
+                    </svg>
+                    Start reading for free
+                  </a>
+                  <a className="room-button secondary" href={link("#reading-room")}>
+                    Explore samples
+                  </a>
+                </div>
+                <p className="control-note">
+                  <svg aria-hidden="true">
+                    <use href="#i-sliders" />
+                  </svg>
+                  Set your limit. Pause or stop anytime.
+                </p>
+              </div>
+              <button
+                className="hero-feature"
+                type="button"
+                data-sample="garden"
+                aria-label="Read the featured sample, The Midnight Garden"
+              >
+                <span className="feature-rule" aria-hidden="true"></span>
+                <span>
+                  <span className="mini-label">Featured sample</span>
+                  <span className="feature-name">The Midnight Garden</span>
+                </span>
+                <svg aria-hidden="true">
+                  <use href="#i-book" />
+                </svg>
+              </button>
             </div>
-            <p className="age">Already on the early access list? <a href={link("/waitlist#waitlist")}>Visit the waitlist</a>.</p>
+          </section>
+
+          <section
+            className="reading-room"
+            id="reading-room"
+            aria-labelledby="room-title"
+            data-experience-section="reading"
+          >
+            <div className="shell">
+              <div className="room-head">
+                <div>
+                  <p className="room-eyebrow section-label">
+                    <svg aria-hidden="true">
+                      <use href="#i-book" />
+                    </svg>
+                    The reading room
+                  </p>
+                  <h2 id="room-title">Step into a story.</h2>
+                </div>
+                <p className="room-intro">
+                  Pick a story. Read a passage, then press play to see its pattern. No toy needed.
+                </p>
+              </div>
+              <div className="story-grid">
+                <button
+                  className="story-card garden"
+                  data-sample="garden"
+                  type="button"
+                  aria-label="Read The Midnight Garden, a gothic romance sample"
+                >
+                  <span className="cover">
+                    <img
+                      src="/images/reading-room/garden.webp"
+                      width="724"
+                      height="724"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="card-foot">
+                    <span className="card-genre">
+                      <i></i>Gothic romance
+                    </span>
+                    <span className="card-title">The Midnight Garden</span>
+                    <span className="card-action">
+                      <span>
+                        <svg aria-hidden="true">
+                          <use href="#i-book" />
+                        </svg>
+                        Read sample
+                      </span>
+                      <svg
+                        className="card-pattern"
+                        aria-hidden="true"
+                        viewBox="0 0 400 80"
+                        preserveAspectRatio="none"
+                      >
+                        <polyline className="pattern-vibration" />
+                        <polyline className="pattern-movement" />
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  className="story-card letter"
+                  data-sample="letter"
+                  type="button"
+                  aria-label="Read Yours, in Ink, a love letter sample"
+                >
+                  <span className="cover">
+                    <img
+                      src="/images/reading-room/letter.webp"
+                      width="724"
+                      height="724"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="card-foot">
+                    <span className="card-genre">
+                      <i></i>Love letters
+                    </span>
+                    <span className="card-title">Yours, in Ink</span>
+                    <span className="card-action">
+                      <span>
+                        <svg aria-hidden="true">
+                          <use href="#i-book" />
+                        </svg>
+                        Read sample
+                      </span>
+                      <svg
+                        className="card-pattern"
+                        aria-hidden="true"
+                        viewBox="0 0 400 80"
+                        preserveAspectRatio="none"
+                      >
+                        <polyline className="pattern-vibration" />
+                        <polyline className="pattern-movement" />
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+                <button
+                  className="story-card stars"
+                  data-sample="stars"
+                  type="button"
+                  aria-label="Read Under Glass Stars, a romantic fantasy sample"
+                >
+                  <span className="cover">
+                    <img
+                      src="/images/reading-room/stars.webp"
+                      width="724"
+                      height="724"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="card-foot">
+                    <span className="card-genre">
+                      <i></i>Romantic fantasy
+                    </span>
+                    <span className="card-title">Under Glass Stars</span>
+                    <span className="card-action">
+                      <span>
+                        <svg aria-hidden="true">
+                          <use href="#i-book" />
+                        </svg>
+                        Read sample
+                      </span>
+                      <svg
+                        className="card-pattern"
+                        aria-hidden="true"
+                        viewBox="0 0 400 80"
+                        preserveAspectRatio="none"
+                      >
+                        <polyline className="pattern-vibration" />
+                        <polyline className="pattern-movement" />
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            className="how section-space"
+            id="how-it-works"
+            aria-labelledby="how-title"
+            data-experience-section="steps"
+          >
+            <div className="shell">
+              <p className="room-eyebrow section-label">
+                <span className="kicker-line" aria-hidden="true"></span>How it works
+              </p>
+              <h2 id="how-title">From page to pulse.</h2>
+              <ol className="steps">
+                <li>
+                  <svg className="step-icon" aria-hidden="true">
+                    <use href="#i-quill" />
+                  </svg>
+                  <h3>Add your story</h3>
+                  <p>Paste a story you love or add a public AO3 link.</p>
+                </li>
+                <li>
+                  <svg className="step-icon" aria-hidden="true">
+                    <use href="#i-pair" />
+                  </svg>
+                  <h3>Connect your toy</h3>
+                  <p>Pick a strength that feels right. You can turn it up or down as you read.</p>
+                </li>
+                <li>
+                  <svg className="step-icon" aria-hidden="true">
+                    <use href="#i-wave" />
+                  </svg>
+                  <h3>Read at your pace</h3>
+                  <p>
+                    SatinLore follows your reading pace. A soft pulse can grow stronger as the tension builds.
+                  </p>
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <section
+            className="start-reading"
+            id="start-reading"
+            aria-labelledby="start-title"
+            data-experience-section="start-reading"
+          >
+            <div className="shell start-inner">
+              <div>
+                <span id="waitlist" aria-hidden="true" />
+                <span id="early-access" aria-hidden="true" />
+                <h2 id="start-title">
+                  Bring a story <em>you love.</em>
+                </h2>
+                <p>Connect your toy whenever you’re ready.</p>
+              </div>
+              <a className="room-button primary" data-metric-cta="controls" href={link(READER_SIGNUP_URL)}>
+                <svg aria-hidden="true">
+                  <use href="#i-book" />
+                </svg>
+                Start reading for free
+              </a>
+            </div>
+          </section>
+        </main>
+        <footer data-experience-section="footer">
+          <div className="shell footer-inner">
+            <a className="room-brand" href={link("#top")} aria-label="SatinLore home">
+              <svg className="room-brand-mark" aria-hidden="true">
+                <use href="#i-mark" />
+              </svg>
+              <span>SatinLore</span>
+            </a>
+            <p>For adults 18+</p>
+            <div>
+              <a href={link("/privacy")}>Privacy</a>
+              <a href={link("/contact")}>Contact</a>
+              <button
+                className="privacy-choices"
+                type="button"
+                data-experience-mask
+                onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}
+              >
+                Privacy choices
+              </button>
+              {billing && <a href={link(READER_BILLING_URL)}>Plans and billing</a>}
+              <a href={link("#top")}>Back to top</a>
+            </div>
           </div>
-          <div className="plan">
-            <h3>SatinLore Monthly</h3>
-            <p className="price"><strong>$9.99</strong> USD per month</p>
-            <p>Includes 200 AI credits each paid month for story analysis. Renews until you cancel.</p>
-            {!billing && <p className="plan-note">Paid plans will be available when billing opens.</p>}
-            <ul><li>100 top-up credits for $4.99</li><li>200 top-up credits for $9.49</li><li>400 top-up credits for $17.99</li></ul>
-            <p className="plan-note">Use your monthly credits first. Any left expire at the end of that paid month. Top-up credits carry over.</p>
+        </footer>
+        <dialog id="sample-dialog" aria-labelledby="sample-title">
+          <div className="reader-banner">
+            <img id="sample-picture" src="/images/reading-room/garden.webp" alt="" />
+            <div className="banner-overlay"></div>
+            <div className="reader-identity">
+              <p className="room-eyebrow" id="sample-genre"></p>
+              <h2 id="sample-title"></h2>
+            </div>
           </div>
-        </section>
-      </main>
-      <footer data-experience-section="footer"><div className="wrap footer">
-        <a className="wordmark" href={link("#main")}>SatinLore</a>
-        <a href={link("/privacy")}>Privacy</a>
-        <a href={link("/contact")}>Contact</a>
-        {preview ? <span>Privacy choices</span> : <button type="button" data-experience-mask onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}>Privacy choices</button>}
-        <a href={link("#faq")}>FAQ</a>
-        <span>Adults 18+</span>
-      </div></footer>
-    {!preview && <WebsiteExperience />}
-  </div>;
+          <button id="sample-close" className="icon-btn" type="button" aria-label="Close sample" autoFocus>
+            <svg aria-hidden="true">
+              <use href="#i-close" />
+            </svg>
+          </button>
+          <div className="reader-body">
+            <p className="mini-label reader-count" id="sample-count"></p>
+            <p id="sample-text"></p>
+            <section className="pattern-panel" aria-labelledby="sample-pattern-name">
+              <div className="pattern-heading">
+                <div>
+                  <p className="mini-label">Scene pattern</p>
+                  <h3 id="sample-pattern-name"></h3>
+                </div>
+                <button type="button" id="sample-play" className="pattern-play">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path id="sample-play-icon" d="m5 3 7 5-7 5Z" />
+                  </svg>
+                  <span id="sample-play-label">Play pattern</span>
+                </button>
+              </div>
+              <p id="sample-rhythm" className="pattern-description"></p>
+              <svg
+                data-experience-mask
+                id="sample-plot"
+                className="pattern-plot"
+                viewBox="0 0 400 80"
+                preserveAspectRatio="none"
+                role="img"
+                aria-labelledby="sample-plot-title"
+                aria-describedby="sample-rhythm"
+              >
+                <title id="sample-plot-title">Vibration and movement over eight seconds</title>
+                <path
+                  className="pattern-grid"
+                  d="M8 10H392M8 40H392M8 70H392M8 10V70M104 10V70M200 10V70M296 10V70M392 10V70"
+                />
+                <defs>
+                  <clipPath id="sample-plot-window">
+                    <rect id="sample-trail-window" x="8" y="0" width="216" height="80" />
+                  </clipPath>
+                  <g id="sample-cycle">
+                    <polyline id="sample-vibration" className="pattern-vibration" />
+                    <polyline id="sample-movement" className="pattern-movement" />
+                  </g>
+                </defs>
+                <g clipPath="url(#sample-plot-window)">
+                  <g id="sample-scroll">
+                    <use href="#sample-cycle" transform="translate(8 0) scale(.96875 1) translate(-8 0)" />
+                    <path id="sample-vibration-join" className="pattern-vibration" />
+                    <path id="sample-movement-join" className="pattern-movement" />
+                    <use href="#sample-cycle" x="384" />
+                  </g>
+                </g>
+                <circle id="sample-vibration-dot" className="pattern-vibration-dot" r="3.8" />
+                <path
+                  id="sample-movement-dot"
+                  className="pattern-movement-dot"
+                  d="m0 -4.2 4.2 4.2 -4.2 4.2 -4.2 -4.2Z"
+                />
+              </svg>
+              <div className="pattern-axis" aria-hidden="true">
+                <span>8-second pattern</span>
+                <span id="sample-now">Now</span>
+              </div>
+              <div className="pattern-legend">
+                <span>
+                  <i className="legend-vibration"></i>Vibration
+                </span>
+                <span>
+                  <i className="legend-movement"></i>
+                  <span id="sample-movement-label">Movement</span>
+                </span>
+              </div>
+              <p className="pattern-footnote" id="sample-plot-note">
+                Extra movement depends on your toy.
+              </p>
+            </section>
+            <div className="reader-actions">
+              <button className="room-button secondary" id="sample-previous" type="button">
+                Previous passage
+              </button>
+              <button className="room-button primary" id="sample-next" type="button">
+                Next passage
+              </button>
+            </div>
+            <p className="sample-note">Pattern preview · No toy connected</p>
+          </div>
+          <p className="sr-only" id="sample-status" role="status" aria-atomic="true"></p>
+        </dialog>
+      </div>
+      {!preview && (
+        <>
+          <SiteMetrics />
+          <WebsiteExperience readerLaunch />
+        </>
+      )}
+    </>
+  );
 }
