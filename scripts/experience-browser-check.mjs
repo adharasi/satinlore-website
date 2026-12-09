@@ -106,6 +106,8 @@ try {
   phase("starting isolated website");
   child = spawn(process.execPath, [path.join(ROOT, "node_modules/wrangler/bin/wrangler.js"),
     "dev", "--local", "--config", path.join(ROOT, "dist/server/wrangler.json"),
+    // This privacy fixture records the legacy waitlist form at the root.
+    "--var", "MARKETING_LAUNCH_ENABLED:false",
     "--persist-to", path.join(temporary, "state"), "--ip", "127.0.0.1", "--port", String(port)],
     {cwd: ROOT, detached: isolatedServerGroup, env: {...process.env, WRANGLER_SEND_METRICS: "false"}, stdio: ["ignore", "pipe", "pipe"]});
   let spawnFailed = false; child.once("error", () => { spawnFailed = true; });

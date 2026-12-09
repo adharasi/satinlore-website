@@ -32,7 +32,7 @@
     }
   ],
   "vars": {
-    "MARKETING_LAUNCH_ENABLED": "false",
+    "MARKETING_LAUNCH_ENABLED": "true",
     "MARKETING_BILLING_ENABLED": "false",
     "PUBLIC_SITE_ORIGIN": "https://satinlore.com",
     "SES_REGION": "eu-north-1",
