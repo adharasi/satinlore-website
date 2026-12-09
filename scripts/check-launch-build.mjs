@@ -29,16 +29,18 @@ try {
     assert.equal(request.status, 200);
     const html = await request.text();
     assert.ok(/rel="canonical" href="https:\/\/satinlore\.com\/?"/.test(html), "Homepage must canonicalise to the apex domain");
-    assert.equal(html.includes('data-experience-layout="landing-after-hours"'), launch);
+    assert.equal(html.includes('data-experience-layout="landing-reading-room"'), launch);
     assert.equal(html.includes('href="https://app.satinlore.com/signup"'), launch);
     assert.equal(html.includes('href="https://app.satinlore.com/login"'), launch);
     assert.equal(html.includes('href="https://app.satinlore.com/billing"'), billing);
     if (launch) {
-      assert.ok(/Read it\..*Feel it\./.test(html));
-      assert.match(html, /after-hours\.webp/);
-      assert.match(html, /href="\/waitlist#waitlist"/);
+      assert.ok(/Read the story\.[\s\S]*?Feel every turn\./.test(html));
+      assert.match(html, /reading-room\/hero\.webp/);
+      assert.match(html, /Bring a story/);
+      assert.match(html, /Start reading for free/);
       assert.match(html, /href="\/privacy"/);
-      assert.match(html, /\$9\.99/);
+      assert.doesNotMatch(html, /Before you read|\$9\.99/);
+      assert.match(html, /id="sample-trail-window"[^>]*width="216"/);
       assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
     } else {
       assert.match(html, /data-experience-layout="landing-20261102"/);

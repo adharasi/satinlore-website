@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ExperienceEvent, ExperienceSession } from "@/lib/website-experience";
-import { LAUNCH_LAYOUT, LEGACY_LAYOUT, type ExperienceLayout } from "@/lib/experience-layout.mjs";
+import { LAUNCH_LAYOUT, LEGACY_LAYOUT, READING_ROOM_LAYOUT, validExperienceLayout, type ExperienceLayout } from "@/lib/experience-layout.mjs";
 import { fitViewport, replayAtForm, replayState } from "@/lib/experience-view";
 import VisualReplay from "@/lib/VisualReplay";
 import type { VisualRecording } from "@/lib/visual-replay-view";
@@ -99,7 +99,7 @@ function PagePreview({ width, height, fullPage = false, scroll = 0, expectedLayo
     {frameError ? <p role="alert" className="experience-preview-error">{frameError}</p> : null}
     {mismatch && <p role="alert" className="experience-preview-error">This recording uses an older page layout. The overlay is hidden to avoid showing a misleading position.</p>}
     <div className="experience-preview-scroll"><div className="experience-preview-stage" style={{ width: fit.width, height: fit.height }}>
-      <iframe ref={frame} title={fullPage ? "Masked homepage heatmap preview" : "Masked homepage session replay"} src={expectedLayout === LAUNCH_LAYOUT ? "/admin/experience/preview?layout=" + LAUNCH_LAYOUT : "/admin/experience/preview"} sandbox="allow-same-origin" tabIndex={-1} inert aria-hidden="true" onLoad={measure} style={{ width, height: sourceHeight, transform: `scale(${fit.scale})` }} />
+      <iframe ref={frame} title={fullPage ? "Masked homepage heatmap preview" : "Masked homepage session replay"} src={expectedLayout !== LEGACY_LAYOUT ? "/admin/experience/preview?layout=" + expectedLayout : "/admin/experience/preview"} sandbox="allow-same-origin" tabIndex={-1} inert aria-hidden="true" onLoad={measure} style={{ width, height: sourceHeight, transform: `scale(${fit.scale})` }} />
       {geometry && !mismatch && children?.(geometry, fit.scale)}
     </div></div>
   </div>;
@@ -225,7 +225,7 @@ export default function AdminExperiencePanel({ initialLayout = LEGACY_LAYOUT }: 
     finally { setDeleting(false); }
   }
   return <div className="experience-dashboard">
-    <div className="admin-toolbar"><div className="experience-filters"><label className="admin-field">Homepage<select value={layout} onChange={event => { setLayout(event.target.value === LAUNCH_LAYOUT ? LAUNCH_LAYOUT : LEGACY_LAYOUT); setPage(1); }}><option value={LAUNCH_LAYOUT}>After Hours</option><option value={LEGACY_LAYOUT}>Beta waitlist</option></select></label><label className="admin-field">Date range<select value={days} onChange={event => { setDays(event.target.value); setPage(1); }}><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></label><label className="admin-field">Device<select value={device} onChange={event => { setDevice(event.target.value); setPage(1); }}><option value="all">All devices</option><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Mobile</option></select></label></div><button type="button" className="button" disabled={loading} onClick={() => void load()}>Refresh activity</button></div>
+    <div className="admin-toolbar"><div className="experience-filters"><label className="admin-field">Homepage<select value={layout} onChange={event => { setLayout(validExperienceLayout(event.target.value) ? event.target.value : LEGACY_LAYOUT); setPage(1); }}><option value={READING_ROOM_LAYOUT}>Reading room</option><option value={LAUNCH_LAYOUT}>After Hours</option><option value={LEGACY_LAYOUT}>Beta waitlist</option></select></label><label className="admin-field">Date range<select value={days} onChange={event => { setDays(event.target.value); setPage(1); }}><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></label><label className="admin-field">Device<select value={device} onChange={event => { setDevice(event.target.value); setPage(1); }}><option value="all">All devices</option><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Mobile</option></select></label></div><button type="button" className="button" disabled={loading} onClick={() => void load()}>Refresh activity</button></div>
     {notice && <p className="experience-notice" role="status">{notice}</p>}
     {error && <div className="experience-error" role="alert"><p>{error}</p><button type="button" className="button" onClick={() => void load()}>Try again</button></div>}
     {loading && <p className="admin-empty" role="status">Loading shared website activity…</p>}

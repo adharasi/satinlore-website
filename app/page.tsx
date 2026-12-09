@@ -8,11 +8,11 @@ export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   if (!marketingLaunch(runtime()).launch) return { alternates: { canonical: "/" } };
-  const title = "SatinLore | Stories that sync with your toy";
+  const title = "SatinLore — Read the story. Feel every turn.";
   const description = "Bring your own story. SatinLore changes the rhythm and strength of a compatible toy to match the story as you read. For adults 18+.";
   return {
     title, description, alternates: { canonical: "/" },
-    openGraph: { title, description, type: "website", url: "/", images: ["/images/landing/after-hours.webp"] },
+    openGraph: { title, description, type: "website", url: "/", images: ["/images/reading-room/hero.webp"] },
   };
 }
 

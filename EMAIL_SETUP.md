@@ -97,3 +97,12 @@ Pending signups are retained for up to 30 days; confirmed ones for up to 180 day
 - https://docs.aws.amazon.com/ses/latest/dg/monitor-sending-activity-using-notifications-email.html
 - https://docs.aws.amazon.com/ses/latest/dg/sending-email-suppression-list.html
 - https://developers.cloudflare.com/workers/configuration/secrets/
+
+### Reader account verification and password resets
+
+The production reader binds to this Worker's named `ReaderAuthMailer` service entrypoint.
+Deploy the website Worker first. Only a Worker with the binding can call `sendCode`;
+the public website does not expose an HTTP mail route. The entrypoint accepts one
+recipient, a six-digit code and the purpose (`verify` or `reset`), uses the sender
+configured above and leaves challenge lifetime and resend limits to the reader.
+Accepted SES requests still need a real-inbox delivery check.

@@ -1,4 +1,4 @@
-import { LAUNCH_LAYOUT } from "@/lib/experience-layout.mjs";
+import { LAUNCH_LAYOUT, READING_ROOM_LAYOUT } from "@/lib/experience-layout.mjs";
 import LaunchHome from "@/lib/LaunchHome";
 import MarketingHome from "@/lib/MarketingHome";
 import PageFrame from "@/lib/PageFrame";
@@ -9,5 +9,7 @@ export const metadata = { title: "SatinLore · Masked page preview", robots: { i
 
 export default async function ExperiencePreview({ searchParams }: { searchParams?: Promise<{ layout?: string }> } = {}) {
   if (!await isOwner()) return <PageFrame title="Founder access only."><p>Sign in through Cloudflare Access to view the masked page preview.</p></PageFrame>;
-  return (await searchParams)?.layout === LAUNCH_LAYOUT ? <LaunchHome preview /> : <MarketingHome preview />;
+  const layout = (await searchParams)?.layout;
+  if (layout === READING_ROOM_LAYOUT) return <LaunchHome preview />;
+  return layout === LAUNCH_LAYOUT ? <LaunchHome preview historical /> : <MarketingHome preview />;
 }

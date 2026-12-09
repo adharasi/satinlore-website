@@ -1,6 +1,6 @@
-# Publish the After Hours homepage
+# Publish the reading room homepage
 
-The launch branch contains the revised homepage from the approved After Hours draft. The marketing Worker serves the site on `satinlore.com` and `launch.satinlore.com`. The reader, sign-in, and billing run separately on `app.satinlore.com`.
+The launch branch contains the reading room homepage with story samples and a free signup invitation. The marketing Worker serves the site on `satinlore.com` and `launch.satinlore.com`. The reader, sign-in, and billing run separately on `app.satinlore.com`.
 
 ## Validate the branch
 
@@ -21,8 +21,8 @@ The last command uses the built Worker with synthetic runtime flags and no produ
 1. Confirm the private app's public signup and sign-in both work in a fresh browser. Keep the simulator private at `app.satinlore.com/beta`. The marketing homepage links to the reader, so deploy and verify the app before enabling the new homepage.
 2. Keep the existing `satinlore-website` Worker's production branch set to `main`. After testing the homepage on the launch branch, merge it into `main` and verify that revision in Cloudflare **Deployments**. This Worker serves both domains and applies unapplied tracked migrations to the production D1 database. Keep the current non-production build settings. See [Cloudflare setup](../CLOUDFLARE_SETUP.md#9-connect-automatic-github-deployments).
 3. In **Workers & Pages → satinlore-website → Settings → Variables & Secrets**, add the Text runtime variable `MARKETING_LAUNCH_ENABLED=true` and deploy the change. Until this is true the existing waitlist stays at the homepage. `keep_vars` retains this dashboard setting across deployments. The new homepage will link to reader sign-up and sign-in; the original waitlist remains accessible at `/waitlist#waitlist`.
-4. Open the apex domain in a fresh browser and check the homepage on mobile and desktop. Check signup, sign-in, pricing guidance, contact, privacy, and cookie choices. Confirm the canonical URL is `https://satinlore.com/`. The legacy waitlist is excluded from search indexing. The opt-in website recording dashboard separates After Hours from the earlier homepage.
-5. After payments pass the reader's test-mode and live-readiness checks, add the Text runtime variable `MARKETING_BILLING_ENABLED=true` in the same marketing Worker and deploy. This adds the Plans and billing link. With billing off, prices are visible and no paid button appears. The reader's own billing controls independently decide whether customers can purchase.
+4. Open the apex domain in a fresh browser and check the homepage on mobile and desktop. Check signup, sign-in, the scene patterns, contact, privacy, and cookie choices. Confirm the canonical URL is `https://satinlore.com/`. The legacy waitlist is excluded from search indexing. The opt-in website recording dashboard separates the reading room from After Hours and the earlier waitlist.
+5. After payments pass the reader's test-mode and live-readiness checks, add the Text runtime variable `MARKETING_BILLING_ENABLED=true` in the same marketing Worker and deploy. This adds the Plans and billing link. With billing off, the only account invitation is to start reading for free. The home page shows no prices. The reader's own billing controls independently decide whether customers can purchase.
 
 To roll back the homepage, set `MARKETING_LAUNCH_ENABLED=false` and deploy the variable change. To remove the paid button, set only `MARKETING_BILLING_ENABLED=false`. Roll back the code from the Worker deployments list if the revision itself is unhealthy. A code rollback does not reverse a D1 migration.
 

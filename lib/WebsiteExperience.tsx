@@ -12,7 +12,7 @@ const NONE: Choices = {analytics: false, experience: false};
 const ALL: Choices = {analytics: true, experience: true};
 
 /** Shared category choices; never grant undisclosed purposes through an old preference. */
-export default function WebsiteExperience({compact = false}: {compact?: boolean}) {
+export default function WebsiteExperience({compact = false, readerLaunch = false}: {compact?: boolean; readerLaunch?: boolean}) {
   const [choice, setChoice] = useState<Choices | null>(null);
   const [draft, setDraft] = useState<Choices>(NONE);
   const [blocked, setBlocked] = useState(false);
@@ -119,7 +119,7 @@ export default function WebsiteExperience({compact = false}: {compact?: boolean}
     </section> : ready && choice === null && !open ? <aside className="experience-banner" data-experience-consent-open="true" aria-label="Cookies on SatinLore">
       <h2>Cookies on SatinLore</h2>
       <p className="experience-purpose">We use essential cookies to run the website. With your permission, analytics and website recordings help us improve it.</p>
-      <p className="experience-detail">You can accept all cookies, reject non-essential cookies or choose below. Your choice does not affect joining the waitlist.</p>
+      <p className="experience-detail">You can accept all cookies, reject non-essential cookies or choose below. {readerLaunch ? "You can start reading with either choice." : "Your choice does not affect joining the waitlist."}</p>
       {notice}{actions}<button className="experience-manage" type="button" onClick={manage} disabled={busy}>Manage choices</button>
       <p className="experience-detail"><a href="/privacy#measurement-choices">Cookie and privacy information</a></p>
     </aside> : null}

@@ -58,3 +58,53 @@ try {
   assert.deepEqual(result, { configured: true, sendingEnabled: true, productionAccessEnabled: true, identityVerified: true });
   console.log("Built SES readiness check passed in the Workers runtime with synthetic credentials and mocked AWS responses.");
 } finally { await mf.dispose(); }
+
+// Exercise RPC between independent Workers. Only this local test has a synthetic SES backend.
+const deliveries = [];
+const mailRuntime = new Miniflare({ workers: [{
+  name: "reader-check", modules: true,
+  compatibilityDate: config.compatibility_date, compatibilityFlags: config.compatibility_flags,
+  script: `export default { async fetch(request, env) {
+    try { await env.AUTH_MAILER.sendCode(...await request.json()); return new Response(null, { status: 204 }); }
+    catch { return new Response(null, { status: 503 }); }
+  } };`,
+  serviceBindings: { AUTH_MAILER: { name: "site", entrypoint: "ReaderAuthMailer" } },
+}, {
+  name: "site", modulesRoot: server,
+  modules: [config.main, ...files.filter(f => f !== config.main)].map(f => ({
+    type: "ESModule", path: join(server, f), contents: readFileSync(join(server, f), "utf8"),
+  })),
+  compatibilityDate: config.compatibility_date, compatibilityFlags: config.compatibility_flags,
+  bindings: { EMAIL_ENABLED: "true", SES_REGION: "eu-north-1", SES_FROM_EMAIL: "team@satinlore.com",
+    SES_ACCESS_KEY_ID: "SYNTHETIC_ACCESS_KEY", SES_SECRET_ACCESS_KEY: "synthetic-secret-not-a-real-credential" },
+  outboundService: async request => {
+    assert.equal(request.url, "https://email.eu-north-1.amazonaws.com/v2/email/outbound-emails");
+    const message = await request.json();
+    deliveries.push(message);
+    return message.Destination.ToAddresses[0] === "failing@example.test"
+      ? new Response(null, { status: 503 }) : Response.json({ MessageId: "synthetic-message" });
+  },
+}] });
+try {
+  const submit = (recipient, code, purpose) => mailRuntime.dispatchFetch("https://reader.test/", {
+    method: "POST", body: JSON.stringify([recipient, code, purpose]),
+  });
+  const site = await mailRuntime.getWorker("site");
+  const denied = await site.fetch("https://satinlore.com/sendCode", { method: "POST", body: "synthetic" });
+  assert.ok([404, 405].includes(denied.status), `public mail path returned ${denied.status}`);
+  for (const purpose of ["verify", "reset"]) {
+    assert.equal((await submit("reader@example.test", "123456", purpose)).status, 204);
+  }
+  assert.equal(deliveries.length, 2);
+  assert.equal(deliveries[0].FromEmailAddress, "team@satinlore.com");
+  assert.deepEqual(deliveries[0].Destination.ToAddresses, ["reader@example.test"]);
+  assert.match(deliveries[0].Content.Simple.Subject.Data, /email verification/);
+  assert.match(deliveries[1].Content.Simple.Subject.Data, /password reset/);
+  assert.match(deliveries[0].Content.Simple.Body.Text.Data, /123456/);
+  for (const fields of [["a@x.test,b@y.test", "123456", "verify"], ["reader@example.test", "bad-code", "verify"],
+    ["reader@example.test", "123456", "marketing"]]) assert.equal((await submit(...fields)).status, 503);
+  assert.equal(deliveries.length, 2);
+  assert.equal((await submit("failing@example.test", "123456", "verify")).status, 503);
+  assert.equal(deliveries.length, 3, "unconfirmed delivery must not silently retry");
+  console.log("Built private reader mail binding verified against synthetic SES, including public isolation and error handling.");
+} finally { await mailRuntime.dispose(); }
