@@ -127,6 +127,8 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin);
   await page.getByRole("button", {name: "Accept all cookies", exact: true}).waitFor();
+  const liveBackground = await page.locator("body").evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.equal(liveBackground, "rgb(23, 18, 23)", "The waitlist uses the dark site background.");
   assert.equal(requests.length, 0, "No recording request precedes a cookie choice.");
   await privacyChoice(page, "Reject non-essential cookies");
   await page.locator('details[data-experience-faq="1"] > summary').click();
@@ -212,7 +214,7 @@ try {
     headline: parseFloat(getComputedStyle(el.querySelector(".hero h1")).fontSize),
     font: getComputedStyle(el.querySelector(".hero h1")).fontFamily,
   }));
-  assert.equal(appearance.background, "rgb(248, 245, 238)", "The recorded page must retain its stylesheet and background.");
+  assert.equal(appearance.background, liveBackground, "The recorded page must retain its stylesheet and background.");
   assert.ok(appearance.headline > 40, "The headline lost its recorded styling.");
   assert.match(appearance.font, /Georgia/);
   await eventually(() => inner.locator(".hero img").first().evaluate(image => image.complete), "The fixed public hero asset did not finish loading.");

@@ -89,11 +89,11 @@ export default function CrmPanel({ initialContacts }: { initialContacts: CrmCont
       <label className="field">Survey<select value={surveyFilter} onChange={event => setSurveyFilter(event.target.value)}><option value="all">All readers</option><option value="done">Survey received</option><option value="missing">No survey yet</option><option value="surveyOnly">Survey only</option></select></label>
       <label className="field">CRM stage<select value={stageFilter} onChange={event => setStageFilter(event.target.value)}><option value="all">All stages</option>{CRM_STAGES.map(value => <option key={value} value={value}>{stageLabels[value]}</option>)}</select></label>
     </div>
-    {selected && <form onSubmit={save} style={{ padding: 20, background: "#fffdf8", border: "1px solid #d9c9be", borderRadius: 8, marginBottom: 24 }}>
+    {selected && <form onSubmit={save} style={{ padding: 20, background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, marginBottom: 24 }}>
       <h3 style={{ marginTop: 0 }}>Reader details for {selected.first_name || "this reader"}</h3>
       <p>{selected.email} · {selected.email_verified ? "Email checked" : "Email not checked"}</p>
       <p>Waitlist: {selected.waitlist_id ? "Joined" : "Not joined"} · Checked: {date(selected.confirmed_at)}<br />Waitlist consent record: {selected.consent_version || "None"} · Waitlist tips and offers: {selected.marketing_suppressed ? "Suppressed by email opt-out" : selected.newsletter ? "Opted in" : "Not opted in"}</p>
-      {selected.survey_response_id && <section aria-label="Questionnaire response" style={{ borderTop: "1px solid #d9c9be", paddingTop: 14, marginBottom: 24 }}>
+      {selected.survey_response_id && <section aria-label="Questionnaire response" style={{ borderTop: "1px solid var(--line)", paddingTop: 14, marginBottom: 24 }}>
         <h3>Questionnaire</h3><p>Submitted: {date(selected.survey_submitted_at)} · Form version: {selected.survey_schema_version}</p>
         <p>Story and toy consent: {selected.survey_sensitive_consent ? "Yes" : "No"}<br />Research and test emails: {selected.survey_contact_consent ? "Yes" : "No"}<br />Survey news and launch offers: {selected.marketing_suppressed ? "Suppressed by email opt-out" : selected.survey_marketing_consent ? "Yes" : "No"}<br />Cash draw entry: {selected.survey_prize_draw ? "Yes" : "No"}</p>
         {selected.marketing_suppressed && <p>An email opt-out overrides saved news checkbox choices. Survey retries cannot remove this opt-out. Research contact and draw entry stay separate.</p>}
