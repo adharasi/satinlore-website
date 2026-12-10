@@ -32,7 +32,7 @@ export default function MarketingHome({preview = false}: {preview?: boolean}) {
 <a className="skip-link" href={preview ? undefined : "#main"}>Skip to content</a>
 
 <header className="header"><div className="shell header-inner">
-<a className="wordmark" href={preview ? undefined : "#top"} aria-label="SatinLore home">SatinLore<span>.</span></a>
+<a className="wordmark" href={preview ? undefined : "/"} aria-label="SatinLore home">SatinLore<span>.</span></a>
 <nav id="nav" aria-label="Main navigation" className={menuOpen ? "is-open" : undefined} onClick={() => setMenuOpen(false)}><a href={preview ? undefined : "#experience"}>The experience</a><a href={preview ? undefined : "#beta"}>Beta programme</a><a href={preview ? undefined : "#questions"}>FAQs</a></nav>
 <a className="button header-cta" data-metric-cta="header" href={preview ? undefined : "#waitlist"}>Get paid as a beta tester <span aria-hidden="true">↗</span></a>
 <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(!menuOpen)}><span></span><span></span></button>

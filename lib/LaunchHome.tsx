@@ -7,7 +7,7 @@ import WebsiteExperience from "@/lib/WebsiteExperience";
 import AfterHoursHome from "@/lib/AfterHoursHome";
 import { OPEN_PRIVACY_EVENT } from "@/lib/experience-client";
 import { READING_ROOM_LAYOUT } from "@/lib/experience-layout.mjs";
-import { READER_BILLING_URL, READER_LOGIN_URL, READER_SIGNUP_URL } from "@/lib/launch-marketing";
+import { READER_BILLING_URL, READER_HELP_URL, READER_LOGIN_URL, READER_SIGNUP_URL } from "@/lib/launch-marketing";
 import { mountReadingRoom, stories } from "@/lib/reading-room.mjs";
 import "@/app/reading-room.css";
 
@@ -28,11 +28,13 @@ function SampleCover({story}: {story: "garden" | "letter" | "stars"}) {
 export default function LaunchHome({
   billing = false,
   showCookieNotice = false,
+  privacySignal = false,
   preview = false,
   historical = false,
 }: {
   billing?: boolean;
   showCookieNotice?: boolean;
+  privacySignal?: boolean;
   preview?: boolean;
   historical?: boolean;
 }) {
@@ -99,16 +101,13 @@ export default function LaunchHome({
             <nav id="site-nav" aria-label="Main navigation">
               <a href={link("#reading-room")}>Reading room</a>
               <a href={link("#how-it-works")}>How it works</a>
-              <a className="nav-login" href={link(READER_LOGIN_URL)}>
-                Sign in
-              </a>
             </nav>
             <div className="account-links">
               <a className="login" href={link(READER_LOGIN_URL)}>
                 Sign in
               </a>
               <a className="small-cta" data-metric-cta="header" href={link(READER_SIGNUP_URL)}>
-                Create account
+                Sign up
               </a>
               <button
                 className="menu-toggle icon-btn"
@@ -151,8 +150,8 @@ export default function LaunchHome({
                   <em>Feel every turn.</em>
                 </h1>
                 <p className="deck">
-                  Add your story and connect your toy. As you read, SatinLore automatically changes the
-                  pattern to match the scene, from slow waves to quick pulses.
+                  Create a free account, add your story and connect your toy. SatinLore automatically
+                  matches the rhythm to each scene, from slow waves to quick pulses.
                 </p>
                 <div className="hero-actions">
                   <a className="room-button primary" data-metric-cta="hero" href={link(READER_SIGNUP_URL)}>
@@ -191,7 +190,7 @@ export default function LaunchHome({
             </div>
           </section>
 
-          {!preview && <WebsiteExperience readerLaunch showCookieNotice={showCookieNotice} />}
+          {!preview && <WebsiteExperience readerLaunch showCookieNotice={showCookieNotice} privacySignal={privacySignal} />}
 
           <section
             className="reading-room"
@@ -211,7 +210,7 @@ export default function LaunchHome({
                   <h2 id="room-title">Step into a story.</h2>
                 </div>
                 <p className="room-intro">
-                  Pick a story. Read a passage, then press play to see its pattern. No toy needed.
+                  Pick a story and try its pattern. You can explore these samples without an account or a toy.
                 </p>
               </div>
               <div className="story-grid">
@@ -338,7 +337,7 @@ export default function LaunchHome({
                     <use href="#i-quill" />
                   </svg>
                   <h3>Add your story</h3>
-                  <p>Paste a story you love or add a public AO3 link.</p>
+                  <p>Paste your story, choose a file or add a public AO3 link.</p>
                 </li>
                 <li>
                   <svg className="step-icon" aria-hidden="true">
@@ -394,18 +393,22 @@ export default function LaunchHome({
             </a>
             <p>For adults 18+</p>
             <div>
+              <a href={link(READER_HELP_URL)}>Reader help</a>
               <a href={link("/terms")}>Terms</a>
               <a href={link("/privacy")}>Privacy</a>
               <a href={link("/refunds")}>Cancellations and refunds</a>
               <a href={link("/contact")}>Contact</a>
-              <button
+              <a
                 className="privacy-choices"
-                type="button"
+                href={link("/privacy#measurement-choices")}
                 data-experience-mask
-                onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}
+                onClick={event => {
+                  event.preventDefault();
+                  window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT));
+                }}
               >
                 Privacy choices
-              </button>
+              </a>
               {billing && <a href={link(READER_BILLING_URL)}>Plans and billing</a>}
               <a href={link("#top")}>Back to top</a>
             </div>

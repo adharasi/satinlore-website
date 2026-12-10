@@ -128,6 +128,9 @@ async function checkFirstSampleActivation() {
     });
     await page.goto(origin, {waitUntil: "commit"});
     const historyLength = await page.evaluate(() => history.length);
+    const notice = page.locator(".cookie-popup");
+    await notice.getByRole("button", {name: /Close and use essential/}).click();
+    await notice.waitFor({state: "hidden"});
     const stars = page.locator('.story-card[data-sample="stars"]');
     await stars.click();
     const first = page.locator("#sample-opening-stars");
@@ -150,7 +153,45 @@ async function checkFirstSampleActivation() {
     assert.equal(await stars.evaluate(el => el === document.activeElement), true);
     assert.equal(page.url(), origin + "/");
     assert.equal(await page.evaluate(() => history.length), historyLength);
+    assert.equal(await notice.count(), 0, "A notice closed before hydration should stay closed.");
+    assert.equal((await context.cookies()).find(c => c.name === "satinlore_consent")?.value, "v2.0.0");
   } finally { release(); await context.close(); }
+}
+
+async function checkCookieForms() {
+  const context = await browser.newContext({viewport: {width: 320, height: 568}, javaScriptEnabled: false});
+  try {
+    const page = await context.newPage();
+    const notice = page.getByRole("dialog", {name: "Cookies on SatinLore"});
+    for (const [action, value] of [["reject", "v2.0.0"], ["accept", "v2.1.1"], ["save", "v2.1.0"]]) {
+      await context.clearCookies();
+      await page.goto(origin);
+      await notice.waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await page.locator(".login").click({trial: true, timeout: 4000});
+      await page.locator('[data-metric-cta="hero"]').click({trial: true, timeout: 4000});
+      if (action === "save") {
+        await notice.locator("summary").click();
+        assert.equal(await notice.locator('[name="analytics"]').isChecked(), false);
+        assert.equal(await notice.locator('[name="experience"]').isChecked(), false);
+        await notice.locator('[name="analytics"]').check();
+      }
+      await notice.locator(`[value="${action}"]`).click();
+      await notice.waitFor({state: "hidden"});
+      assert.equal(page.url(), origin + "/");
+      assert.equal((await context.cookies()).find(c => c.name === "satinlore_consent")?.value, value);
+    }
+    await context.clearCookies();
+    await context.setExtraHTTPHeaders({DNT: "1"});
+    await page.goto(origin);
+    assert.equal(await notice.locator('[value="accept"]').isDisabled(), true);
+    for (const route of ["/help", "/faq"]) {
+      const result = await context.request.get(origin + route, {maxRedirects: 0});
+      assert.equal(result.status(), 302);
+      // Wrangler dev rewrites the configured host in Location to its local address.
+      assert.ok(["https://app.satinlore.com/help", `https://app.127.0.0.1:${port}/help`].includes(result.headers().location));
+    }
+  } finally { await context.close(); }
 }
 
 async function checkLaunchHome() {
@@ -159,12 +200,20 @@ async function checkLaunchHome() {
     const page = await context.newPage();
     const response = await page.goto(origin);
     assert.equal(response.status(), 200);
-    const consent = page.getByRole("complementary", {name: "Cookies on SatinLore"});
-    await consent.getByRole("button", {name: "Reject non-essential cookies"}).waitFor();
+    const consent = page.getByRole("dialog", {name: "Cookies on SatinLore"});
+    const reject = consent.getByRole("button", {name: "Reject all optional cookies"});
+    await reject.waitFor();
+    const signIn = page.getByRole("link", {name: "Sign in", exact: true});
+    assert.equal(await signIn.getAttribute("href"), "https://app.satinlore.com/login");
+    await signIn.click({trial: true, timeout: 4000});
+    assert.equal(await page.getByRole("link", {name: "Sign up", exact: true}).getAttribute("href"), "https://app.satinlore.com/signup");
+    assert.equal(await page.getByRole("link", {name: "Reader help"}).getAttribute("href"), "https://app.satinlore.com/help");
     const primary = page.getByRole("link", {name: "Start reading for free"}).first();
     assert.equal(await primary.getAttribute("href"), "https://app.satinlore.com/signup");
     await primary.click({trial: true, timeout: 4000});
     assert.equal(await page.locator(".hero-art img").evaluate(image => new URL(image.currentSrc).pathname), "/images/reading-room/hero-960.avif");
+    await reject.click();
+    await consent.waitFor({state: "hidden"});
     await page.getByRole("button", {name: "Open navigation"}).focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.locator(":focus").textContent(), "Reading room");
@@ -191,10 +240,21 @@ async function checkLaunchHome() {
     await delay(100);
     assert.equal(await wave.getAttribute("transform"), paused);
     await dialog.getByRole("button", {name: "Close sample"}).click();
-    await consent.getByRole("button", {name: "Reject non-essential cookies"}).click();
-    await consent.waitFor({state: "hidden"});
     await page.reload();
     assert.equal(await consent.count(), 0);
+    const choices = page.getByRole("link", {name: "Privacy choices"});
+    await choices.click();
+    const settings = page.getByRole("dialog", {name: "Cookie settings"});
+    await settings.waitFor();
+    await page.keyboard.press("Escape");
+    await settings.waitFor({state: "hidden"});
+    assert.equal(await choices.evaluate(el => el === document.activeElement), true);
+    await context.clearCookies();
+    await page.reload();
+    await reject.focus();
+    await page.keyboard.press("Escape");
+    await consent.waitFor({state: "hidden"});
+    await eventually(async () => (await context.cookies()).find(c => c.name === "satinlore_consent")?.value === "v2.0.0", "Escape should leave optional cookies off.");
   } finally { await context.close(); }
 }
 
@@ -202,6 +262,7 @@ try {
   phase("checking public launch navigation and sample playback");
   await startWebsite(true);
   browser = await chromium.launch({headless: true});
+  await checkCookieForms();
   await checkFirstSampleActivation();
   await checkLaunchHome();
   await stopOwnedServer();

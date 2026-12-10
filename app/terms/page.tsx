@@ -14,7 +14,7 @@ export default function Terms() {
       <p>These terms are between you and the <a href="/contact#company-information">company that operates SatinLore</a>. They cover the reader and its optional features. You must be at least 18 and old enough to use an adult service where you live.</p>
       <section>
         <h2>Your account</h2>
-        <p>Use an email address you control. Keep your password and sign-in codes private. If someone else gets access, reset your password and <a href="/contact">contact us</a>.</p>
+        <p>You need a free account to read your own stories. Use an email address you control. Keep your password and sign-in codes private. If someone else gets access, reset your password and <a href="/contact">contact us</a>.</p>
       </section>
       <section>
         <h2>Your stories</h2>

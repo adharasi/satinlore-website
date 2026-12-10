@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { readCookieConsent } from "@/lib/cookie-consent.mjs";
+import { readCookieConsent, requestPrivacySignalOff } from "@/lib/cookie-consent.mjs";
 import LaunchHome from "@/lib/LaunchHome";
 import MarketingHome from "@/lib/MarketingHome";
 import { marketingLaunch } from "@/lib/launch-marketing";
@@ -21,6 +21,8 @@ export function generateMetadata(): Metadata {
 export default async function Home() {
   const current = marketingLaunch(runtime());
   if (!current.launch) return <MarketingHome />;
-  const cookie = (await headers()).get("Cookie") ?? "";
-  return <LaunchHome billing={current.billing} showCookieNotice={readCookieConsent(cookie) === null} />;
+  const requestHeaders = await headers();
+  const cookie = requestHeaders.get("Cookie") ?? "";
+  return <LaunchHome billing={current.billing} showCookieNotice={readCookieConsent(cookie) === null}
+    privacySignal={requestPrivacySignalOff(requestHeaders)} />;
 }

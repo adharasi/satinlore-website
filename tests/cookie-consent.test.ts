@@ -80,3 +80,41 @@ test("a category grant synchronised from another tab can count the current eligi
   app.document.cookie = "satinlore_consent=v2.1.0"; app.allow(); app.sync(); app.sync();
   assert.equal(app.requests.length, 1); assert.equal(app.requests[0].event, "consent_page_view");
 });
+
+const {POST} = await import(new URL("../app/api/cookie-choices/route.ts", import.meta.url).href);
+const postChoice = (body: string, headers: Record<string, string> = {}) => POST(new Request("https://satinlore.com/api/cookie-choices", {
+  method: "POST", body,
+  headers: {"Content-Type": "application/x-www-form-urlencoded", Origin: "https://satinlore.com", ...headers},
+}));
+
+test("the native cookie form respects privacy signals, saves each category independently and returns home", async () => {
+  for (const [form, expected] of [["choice=accept", "v2.1.1"], ["choice=reject&analytics=on", "v2.0.0"],
+    ["choice=save&experience=on", "v2.0.1"], ["choice=save&analytics=on", "v2.1.0"],
+    ["choice=save&analytics=on&analytics=off", "v2.0.0"]]) {
+    const result = await postChoice(form, {Origin: "null", "Sec-Fetch-Site": "same-origin"});
+    assert.equal(result.status, 303);
+    assert.equal(result.headers.get("Location"), "/");
+    assert.equal(result.headers.get("Cache-Control"), "no-store");
+    assert.equal(result.headers.getSetCookie().length, 3);
+    assert.ok(result.headers.getSetCookie().every((cookie: string) => cookie.endsWith("; Secure")));
+    assert.ok(result.headers.get("Set-Cookie").includes("satinlore_consent=" + expected + ";"));
+  }
+  for (const signal of ["DNT", "Sec-GPC"]) {
+    const result = await postChoice("choice=accept", {[signal]: "1"});
+    assert.match(result.headers.get("Set-Cookie"), /satinlore_consent=v2\.0\.0;/);
+  }
+});
+
+test("the native cookie form refuses cross-site and malformed requests without setting any cookie", async () => {
+  for (const result of await Promise.all([
+    postChoice("choice=accept", {Origin: "https://other.test"}),
+    postChoice("choice=accept", {Origin: "null"}),
+    postChoice("choice=accept", {Origin: "null", "Sec-Fetch-Site": "cross-site"}),
+    postChoice("choice=accept", {"Sec-Fetch-Site": "same-site"}),
+    postChoice("choice=accept", {"Content-Type": "text/plain"}),
+    postChoice("choice=accept&choice=reject"), postChoice("choice=other"), postChoice("choice=accept&" + "x".repeat(129)),
+  ])) {
+    assert.ok([400, 403].includes(result.status));
+    assert.equal(result.headers.has("Set-Cookie"), false);
+  }
+});
