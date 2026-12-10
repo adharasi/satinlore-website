@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {READER_LOGIN_URL, READER_SIGNUP_URL} from "@/lib/launch-marketing";
 import WaitlistForm from "@/lib/WaitlistForm";
 import SiteMetrics from "@/lib/SiteMetrics";
 import WebsiteExperience from "@/lib/WebsiteExperience";
 import {OPEN_PRIVACY_EVENT} from "@/lib/experience-client";
 import "@/app/landing.css";
 
-export default function MarketingHome({preview = false}: {preview?: boolean}) {
+export default function MarketingHome({preview = false, readerAvailable = false}: {preview?: boolean; readerAvailable?: boolean}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [atForm, setAtForm] = useState(false);
   useEffect(() => {
@@ -41,16 +42,23 @@ export default function MarketingHome({preview = false}: {preview?: boolean}) {
 <section className="hero shell" id="top" data-experience-section="hero">
 <div className="hero-copy"><p className="eyebrow"><span className="dot"></span> Erotica reader + connected sex toys</p>
 <h1>Read the story.<br />Feel <em>every turn.</em></h1>
-<p className="hero-body">Upload your story. SatinLore analyses it automatically, then changes the intensity and rhythm of your compatible sex toy as you read.</p>
-<div className="status-line"><span>Coming soon</span><span>Adults 18+</span></div>
-<div className="cta-pair"><a data-metric-cta="hero" className="button" href={preview ? undefined : "#waitlist"}>Get paid as a beta tester <span aria-hidden="true">↗</span></a><a className="secondary-link" data-metric-cta="hero" href={preview ? undefined : "#waitlist"}>Or get free early access <span aria-hidden="true">→</span></a></div>
-<p className="qualification">Join the waitlist. Selected readers may receive free early access or earn <strong>up to US$500 in total</strong> for agreed test tasks.</p>
+<p className="hero-body">Add your story. SatinLore automatically adjusts your toy’s rhythm and strength to match each scene as you read.</p>
+<div className="status-line"><span>{readerAvailable ? "Beta programme" : "Coming soon"}</span><span>Adults 18+</span></div>
+<div className="cta-pair"><a data-metric-cta="hero" className="button" href={preview ? undefined : "#waitlist"}>Get paid as a beta tester <span aria-hidden="true">↗</span></a>
+  {readerAvailable ? (
+    <div className="reader-links">
+      <a href={READER_SIGNUP_URL}>Start reading for free</a>
+      <a href={READER_LOGIN_URL}>Sign in</a>
+    </div>
+  ) : <a className="secondary-link" data-metric-cta="hero" href={preview ? undefined : "#waitlist"}>Or get free early access <span aria-hidden="true">→</span></a>}
+</div>
+<p className="qualification">{readerAvailable ? "The waitlist is for beta testing. You can read for free today." : "Join the waitlist."} Selected readers may receive free early access or earn <strong>up to US$500 in total</strong> for agreed test tasks.</p>
 <a className="see-link" href={preview ? undefined : "#experience"}><span className="play-mark" aria-hidden="true">↓</span> See how your story becomes a feeling</a>
 </div>
 <figure className="hero-art panel-figure"><img src="/images/landing/analysis.webp?v=20261101" alt="A story on a phone with highlighted passages linked to different vibration patterns beneath a plum connected device." width="1122" height="1402" fetchPriority="high" /></figure>
 </section>
 <section data-experience-section="steps" className="steps-band" aria-label="How SatinLore works"><div className="shell steps">
-<article><span>01</span><div><h2>Upload your story.</h2><p>Automatic analysis prepares the changing intensity and rhythm for you.</p></div></article>
+<article><span>01</span><div><h2>Add your story.</h2><p>Automatic analysis prepares the changing intensity and rhythm for you.</p></div></article>
 <article><span>02</span><div><h2>Connect your toy.</h2><p>Connect a compatible device and confirm the experience you want.</p></div></article>
 <article><span>03</span><div><h2>Read. Feel it follow.</h2><p>The pattern changes with the scene and your reading pace.</p></div></article>
 </div></section>
@@ -89,7 +97,7 @@ export default function MarketingHome({preview = false}: {preview?: boolean}) {
 <div className="signup-rewards"><article><p className="reward-label">For selected beta testers</p><h3>Up to <strong>US$500</strong></h3><p>Earn up to US$500 in total for agreed test tasks you complete. Selected readers may also get free early access.</p></article><article><p className="reward-label">For joining + the questionnaire</p><h3>A chance to win <strong>US$50</strong></h3><p>Join the waitlist, confirm your email and complete the questionnaire to enter the draw for one of ten US$50 cash prizes.</p><p className="reward-note">One entry per valid entrant. Story and toy questions are optional. Skipping them does not change your odds.</p></article></div>
 <ol className="next-steps"><li><span>01</span>Join the waitlist.</li><li><span>02</span>Confirm your email.</li><li><span>03</span>Complete the questionnaire and choose to enter.</li></ol><p className="selection-note">Joining is free. Test places, payment, free access and draw prizes are not guaranteed. Paid testing rewards your time and honest feedback.</p></div>
 <div id="beta-form" className="signup-card" ref={formCard} data-experience-mask><p className="form-kicker">Paid testing / Free early access / Cash draw</p><h3>Join the beta waitlist</h3><p className="form-intro">Free to join. No card needed.</p>{preview ? <div className="experience-form-placeholder" aria-label="Form contents excluded from replay">Form contents are excluded from replay.</div> : <WaitlistForm />}</div></div></section><section data-experience-section="faq" className="faq-section shell" id="questions"><div className="faq-heading"><p className="eyebrow">Before you join</p><h2>A few good<br /><em>questions.</em></h2><p>What it does, how it follows your reading, and what beta testing involves.</p></div><div className="faq-list">
-<details data-experience-faq="0" open><summary>What does SatinLore do?</summary><p>SatinLore is an adult reading app that syncs a compatible sex toy with romance and erotica. Upload or paste your story: automatic analysis turns its mood, pacing and scene changes into shifting intensity and rhythms that follow your reading.</p></details>
+<details data-experience-faq="0" open><summary>What does SatinLore do?</summary><p>SatinLore is an adult reading app that syncs a compatible sex toy with romance and erotica. Add your story and the rhythm will change with each scene and your reading pace.</p></details>
 <details data-experience-faq="1"><summary>Do I have to set up every vibration?</summary><p>No. SatinLore analyses your story and prepares its changing intensity and rhythms automatically. Keep your stories saved, confirm your settings and start reading. You can tailor the experience without programming every scene.</p></details>
 <details data-experience-faq="2"><summary>How much does the rhythm change?</summary><p>Sharp bursts can give way to flatlines, low pulses and renewed spikes — all within one intense scene. Sustained rhythms, interruptions and changes in pace create contrast, so the experience has more variety than a simple rise and fall in strength.</p></details>
 <details data-experience-faq="3"><summary>Does it work when I stop scrolling?</summary><p>SatinLore uses your pace, scrolling and time on the page to estimate which passage you are reading. It can follow your progress down a still page and account for time spent lingering. Beta testing will help fine-tune how closely the timing matches your reading.</p></details>
@@ -99,7 +107,7 @@ export default function MarketingHome({preview = false}: {preview?: boolean}) {
 <details data-experience-faq="7"><summary>What happens after I join the waitlist?</summary><p>Confirm your email, then complete the questionnaire to tell us about your reading and setup. You can opt into the draw for one of ten US$50 cash prizes. Selected readers may get free early access or earn up to US$500 in total for agreed test tasks they complete. Joining is free. Story and toy questions are optional; skipping them does not change your draw odds.</p></details>
 </div></section>
 </main>
-<footer data-experience-section="footer" className="footer shell"><a className="wordmark" href={preview ? undefined : "#top"}>SatinLore<span>.</span></a><p>Feel the story unfold.</p><nav aria-label="Footer"><a href={preview ? undefined : "/privacy"}>Privacy</a><a href={preview ? undefined : "/contact"}>Contact</a><span>18+</span></nav>{preview ? <span className="measurement-link">Privacy choices</span> : <button type="button" className="measurement-link" data-experience-mask onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}>Privacy choices</button>}<small>© {new Date().getFullYear()} SatinLore. Coming soon.</small></footer>
+<footer data-experience-section="footer" className="footer shell"><a className="wordmark" aria-label="SatinLore home" href={preview ? undefined : readerAvailable ? "/" : "#top"}>SatinLore<span>.</span></a><p>Feel the story unfold.</p><nav aria-label="Footer"><a href={preview ? undefined : "/privacy"}>Privacy</a><a href={preview ? undefined : "/contact"}>Contact</a><span>18+</span></nav>{preview ? <span className="measurement-link">Privacy choices</span> : <button type="button" className="measurement-link" data-experience-mask onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}>Privacy choices</button>}<small>© {new Date().getFullYear()} SatinLore.{!readerAvailable && " Coming soon."}</small></footer>
 <div className={`mobile-cta${atForm ? " is-at-form" : ""}`}><a data-metric-cta="mobile" className="button" href={preview ? undefined : "#waitlist"}>Get paid as a beta tester <span aria-hidden="true">↗</span></a></div>
 
 {!preview && <WebsiteExperience />}

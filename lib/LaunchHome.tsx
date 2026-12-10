@@ -219,7 +219,6 @@ export default function LaunchHome({
                   data-sample="garden"
                   popoverTarget="sample-opening-garden"
                   type="button"
-                  aria-label="Read The Midnight Garden, a gothic romance sample"
                 >
                   <span className="cover">
                     <SampleCover story="garden" />
@@ -253,7 +252,6 @@ export default function LaunchHome({
                   data-sample="letter"
                   popoverTarget="sample-opening-letter"
                   type="button"
-                  aria-label="Read Yours, in Ink, a love letter sample"
                 >
                   <span className="cover">
                     <SampleCover story="letter" />
@@ -287,7 +285,6 @@ export default function LaunchHome({
                   data-sample="stars"
                   popoverTarget="sample-opening-stars"
                   type="button"
-                  aria-label="Read Under Glass Stars, a romantic fantasy sample"
                 >
                   <span className="cover">
                     <SampleCover story="stars" />

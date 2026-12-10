@@ -37,6 +37,8 @@
 .landing-page .status-line span+span{border-left:1px solid var(--line);padding-left:12px}
 .landing-page .cta-pair{display:flex;flex-direction:column;align-items:flex-start;gap:17px;margin-top:24px}
 .landing-page .secondary-link{display:inline-flex;gap:25px;align-items:center;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.landing-page .reader-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 1.25rem}
+.landing-page .reader-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem;color:var(--wine);text-decoration:underline;text-underline-offset:4px}
 .landing-page .qualification{max-width:480px;font-size:12px;line-height:1.8;color:var(--muted);margin-top:19px}
 .landing-page .qualification strong{color:var(--plum)}
 .landing-page .see-link{display:inline-flex;gap:10px;align-items:center;margin-top:27px;font-size:11px;color:var(--muted)}
