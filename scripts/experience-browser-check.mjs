@@ -102,12 +102,10 @@ async function listFiles(directory, prefix = "") {
 }
 const mime = name => name.endsWith(".js") ? "text/javascript" : name.endsWith(".css") ? "text/css" : name.endsWith(".webp") ? "image/webp" : name.endsWith(".svg") ? "image/svg+xml" : "text/html";
 
-try {
-  phase("starting isolated website");
+async function startWebsite(launch) {
   child = spawn(process.execPath, [path.join(ROOT, "node_modules/wrangler/bin/wrangler.js"),
     "dev", "--local", "--config", path.join(ROOT, "dist/server/wrangler.json"),
-    // This privacy fixture records the legacy waitlist form at the root.
-    "--var", "MARKETING_LAUNCH_ENABLED:false",
+    "--var", `MARKETING_LAUNCH_ENABLED:${launch}`,
     "--persist-to", path.join(temporary, "state"), "--ip", "127.0.0.1", "--port", String(port)],
     {cwd: ROOT, detached: isolatedServerGroup, env: {...process.env, WRANGLER_SEND_METRICS: "false"}, stdio: ["ignore", "pipe", "pipe"]});
   let spawnFailed = false; child.once("error", () => { spawnFailed = true; });
@@ -117,8 +115,61 @@ try {
     if (spawnFailed || child.exitCode !== null) throw Error("Isolated website server stopped: " + serverLog);
     try { return (await fetch(origin, {signal: AbortSignal.timeout(500)})).ok; } catch { return false; }
   }, "The isolated website server did not become ready.");
-  phase("checking cookie consent and capture");
+}
+async function checkLaunchHome() {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, reducedMotion: "reduce"});
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(origin);
+    assert.equal(response.status(), 200);
+    const consent = page.getByRole("complementary", {name: "Cookies on SatinLore"});
+    await consent.getByRole("button", {name: "Reject non-essential cookies"}).waitFor();
+    const primary = page.getByRole("link", {name: "Start reading for free"}).first();
+    assert.equal(await primary.getAttribute("href"), "https://app.satinlore.com/signup");
+    await primary.click({trial: true, timeout: 4000});
+    assert.equal(await page.locator(".hero-art img").evaluate(image => new URL(image.currentSrc).pathname), "/images/reading-room/hero-960.avif");
+    await page.getByRole("button", {name: "Open navigation"}).focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator(":focus").textContent(), "Reading room");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(":focus").textContent(), "How it works");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(":focus").getAttribute("aria-label"), "Open navigation");
+    const sample = page.getByRole("button", {name: "Read The Midnight Garden, a gothic romance sample"});
+    await sample.click();
+    const dialog = page.locator("#sample-dialog");
+    await dialog.getByRole("button", {name: "Next beat"}).click();
+    assert.match(await dialog.getByRole("status").textContent(), /1 of 8 seconds/);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({state: "hidden"});
+    assert.equal(await sample.evaluate(el => el === document.activeElement), true);
+    await page.emulateMedia({reducedMotion: "no-preference"});
+    await sample.click();
+    await dialog.getByRole("button", {name: "Play pattern"}).click();
+    const wave = dialog.locator("#sample-scroll");
+    const start = await wave.getAttribute("transform");
+    await eventually(async () => (await wave.getAttribute("transform")) !== start, "The pattern trace should move.");
+    await dialog.getByRole("button", {name: "Pause pattern"}).click();
+    const paused = await wave.getAttribute("transform");
+    await delay(100);
+    assert.equal(await wave.getAttribute("transform"), paused);
+    await dialog.getByRole("button", {name: "Close sample"}).click();
+    await consent.getByRole("button", {name: "Reject non-essential cookies"}).click();
+    await consent.waitFor({state: "hidden"});
+    await page.reload();
+    assert.equal(await consent.count(), 0);
+  } finally { await context.close(); }
+}
+
+try {
+  phase("checking public launch navigation and sample playback");
+  await startWebsite(true);
   browser = await chromium.launch({headless: true});
+  await checkLaunchHome();
+  await stopOwnedServer();
+  phase("starting isolated waitlist website");
+  await startWebsite(false);
+  phase("checking cookie consent and capture");
   console.log(`Experience browser verification: Chromium ${browser.version()}.`);
   const context = await browser.newContext({viewport: {width: 1360, height: 940}});
   await context.route("**/api/experience", api);

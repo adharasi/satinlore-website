@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import SiteMetrics from "@/lib/SiteMetrics";
 import WebsiteExperience from "@/lib/WebsiteExperience";
 import AfterHoursHome from "@/lib/AfterHoursHome";
@@ -10,12 +11,28 @@ import { READER_BILLING_URL, READER_LOGIN_URL, READER_SIGNUP_URL } from "@/lib/l
 import { mountReadingRoom } from "@/lib/reading-room.mjs";
 import "@/app/reading-room.css";
 
+function SampleCover({story}: {story: "garden" | "letter" | "stars"}) {
+  const path = `/images/reading-room/${story}`;
+  return (
+    <picture>
+      <source
+        type="image/avif"
+        srcSet={`${path}-320.avif 320w, ${path}-512.avif 512w, ${path}-724.avif 724w`}
+        sizes="(max-width: 600px) calc(37vw - 12px), (max-width: 780px) 30vw, (max-width: 1440px) 29vw, 412px"
+      />
+      <img src={`${path}.webp`} width="724" height="724" alt="" loading="lazy" decoding="async" />
+    </picture>
+  );
+}
+
 export default function LaunchHome({
   billing = false,
+  showCookieNotice = false,
   preview = false,
   historical = false,
 }: {
   billing?: boolean;
+  showCookieNotice?: boolean;
   preview?: boolean;
   historical?: boolean;
 }) {
@@ -24,6 +41,11 @@ export default function LaunchHome({
     if (root.current) return mountReadingRoom(root.current, preview);
   }, [preview, historical]);
   if (historical) return <AfterHoursHome preview />;
+  if (!preview) {
+    for (const face of ["cormorant-medium", "cormorant-medium-italic", "dm-sans"]) {
+      preload(`/images/reading-room/fonts/${face}.woff`, {as: "font", type: "font/woff", crossOrigin: "anonymous"});
+    }
+  }
   const link = (href: string) => (preview ? undefined : href);
   return (
     <>
@@ -105,13 +127,14 @@ export default function LaunchHome({
         <main id="main">
           <section className="room-hero" aria-labelledby="hero-title" data-experience-section="hero">
             <div className="hero-art">
-              <img
-                src="/images/reading-room/hero.webp"
-                alt=""
-                width="1536"
-                height="1024"
-                fetchPriority="high"
-              />
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/images/reading-room/hero-960.avif 960w, /images/reading-room/hero-1536.avif 1536w"
+                  sizes="(max-width: 600px) 100vw, (max-width: 780px) 94vw, (max-width: 980px) 86vw, (min-width: 1650px) 74vw, 80vw"
+                />
+                <img src="/images/reading-room/hero.webp" alt="" width="1536" height="1024" fetchPriority="high" />
+              </picture>
             </div>
             <div className="shell hero-inner">
               <div className="room-hero-copy">
@@ -167,6 +190,8 @@ export default function LaunchHome({
             </div>
           </section>
 
+          {!preview && <WebsiteExperience readerLaunch showCookieNotice={showCookieNotice} />}
+
           <section
             className="reading-room"
             id="reading-room"
@@ -196,13 +221,7 @@ export default function LaunchHome({
                   aria-label="Read The Midnight Garden, a gothic romance sample"
                 >
                   <span className="cover">
-                    <img
-                      src="/images/reading-room/garden.webp"
-                      width="724"
-                      height="724"
-                      alt=""
-                      loading="lazy"
-                    />
+                    <SampleCover story="garden" />
                   </span>
                   <span className="card-foot">
                     <span className="card-genre">
@@ -235,13 +254,7 @@ export default function LaunchHome({
                   aria-label="Read Yours, in Ink, a love letter sample"
                 >
                   <span className="cover">
-                    <img
-                      src="/images/reading-room/letter.webp"
-                      width="724"
-                      height="724"
-                      alt=""
-                      loading="lazy"
-                    />
+                    <SampleCover story="letter" />
                   </span>
                   <span className="card-foot">
                     <span className="card-genre">
@@ -274,13 +287,7 @@ export default function LaunchHome({
                   aria-label="Read Under Glass Stars, a romantic fantasy sample"
                 >
                   <span className="cover">
-                    <img
-                      src="/images/reading-room/stars.webp"
-                      width="724"
-                      height="724"
-                      alt=""
-                      loading="lazy"
-                    />
+                    <SampleCover story="stars" />
                   </span>
                   <span className="card-foot">
                     <span className="card-genre">
@@ -402,7 +409,10 @@ export default function LaunchHome({
         </footer>
         <dialog id="sample-dialog" aria-labelledby="sample-title">
           <div className="reader-banner">
-            <img id="sample-picture" src="/images/reading-room/garden.webp" alt="" />
+            <picture>
+              <source id="sample-picture-source" type="image/avif" />
+              <img id="sample-picture" width="724" height="724" alt="" />
+            </picture>
             <div className="banner-overlay"></div>
             <div className="reader-identity">
               <p className="room-eyebrow" id="sample-genre"></p>
@@ -500,12 +510,7 @@ export default function LaunchHome({
           <p className="sr-only" id="sample-status" role="status" aria-atomic="true"></p>
         </dialog>
       </div>
-      {!preview && (
-        <>
-          <SiteMetrics />
-          <WebsiteExperience readerLaunch />
-        </>
-      )}
+      {!preview && <SiteMetrics />}
     </>
   );
 }
