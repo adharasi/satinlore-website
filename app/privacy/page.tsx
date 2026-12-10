@@ -42,9 +42,15 @@ export default function Privacy() {
         <p>These providers may process information outside the UK. For information about a particular provider, location or the safeguards for a transfer affecting your data, email us at <a href="mailto:team@satinlore.com">team@satinlore.com</a>.</p>
       </section>
       <section>
+        <h2>Download your account data</h2>
+        <p>In the reader, open <strong>Settings</strong>. Under <strong>Account &amp; storage</strong>, choose <strong>Download my account data</strong> and confirm. The file includes your account ID, the dates you joined and confirmed your age, and any stories, reading progress, preferences and toy presets saved to your account.</p>
+        <p>This JSON file contains plain text. Anyone who opens it can read your private stories. Keep it somewhere safe, especially on a shared device. To restore a story later, use <strong>Back up current story</strong> under <strong>Import &amp; backup</strong>. The reader can’t restore stories from the account file.</p>
+        <p>The file excludes unsaved drafts, stories saved only in your browser, passwords, sign-in records, payments, credits and feedback. To get a separate copy of your feedback, open <a href="https://app.satinlore.com/support#data-heading">Your feedback data</a> and choose <strong>Download my feedback</strong>.</p>
+      </section>
+      <section>
         <h2>How long information stays</h2>
         <p>We keep your account and library while your account is open, unless you remove a story sooner. Verification and reset codes expire after 10 minutes. Contact-form records and ordinary reader feedback expire after 30 days. Email replies may be kept longer when needed to resolve your request or handle a dispute.</p>
-        <p>You can export your account data and request account deletion in the reader. Deletion removes your account library. Browser copies and files you exported are separate, so remove those on each device. Some payment, accounting and dispute records may need to remain for as long as required by law or to deal with a claim. Your payment provider also keeps its own records.</p>
+        <p>You can request account deletion in the reader. Deletion removes your account library. Browser copies and files you exported are separate, so remove those on each device. Some payment, accounting and dispute records may need to remain for as long as required by law or to deal with a claim. Your payment provider also keeps its own records.</p>
       </section>
       <section>
         <h2>Your choices and rights</h2>
