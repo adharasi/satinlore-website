@@ -383,7 +383,9 @@ export default function LaunchHome({
             </a>
             <p>For adults 18+</p>
             <div>
+              <a href={link("/terms")}>Terms</a>
               <a href={link("/privacy")}>Privacy</a>
+              <a href={link("/refunds")}>Cancellations and refunds</a>
               <a href={link("/contact")}>Contact</a>
               <button
                 className="privacy-choices"

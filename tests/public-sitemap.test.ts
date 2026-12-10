@@ -8,6 +8,8 @@ test("the sitemap lists only published public routes", () => {
     "https://satinlore.com/",
     "https://satinlore.com/contact",
     "https://satinlore.com/privacy",
+    "https://satinlore.com/refunds",
     "https://satinlore.com/research-privacy",
+    "https://satinlore.com/terms",
   ]);
 });
