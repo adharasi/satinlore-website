@@ -28,11 +28,11 @@ export default function FirstVisitCookies({blocked, busy, ready, choose, dismiss
           <button className="experience-close" type="submit" aria-label="Close and use essential cookies only">×</button>
         </form>
       </header>
-      <p className="cookie-summary">
-        Essential cookies keep the site working. Can we also count visits and record how you use this page?{" "}
+      <p className="cookie-summary" role={blocked ? "status" : undefined}>
+        <span className="cookie-intro">Essential cookies keep the site working. </span>
+        {blocked ? "Your browser keeps visit counts and page recordings off." : "Can we count visits and record how you use this page?"}{" "}
         <a href="/privacy#measurement-choices">Privacy notice</a>
       </p>
-      {blocked && <p role="status">Your browser’s privacy signal keeps optional cookies off.</p>}
       <form className="cookie-options" action="/api/cookie-choices" method="post" onSubmit={event => {
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
         if (!ready || !(submitter instanceof HTMLButtonElement)) return;

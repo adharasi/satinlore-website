@@ -874,6 +874,9 @@ body.reading-room-dialog-open {
     display: grid;
     gap: 0;
   }
+  .reading-room-page:has(#site-nav.is-open) .cookie-popup {
+    visibility: hidden;
+  }
   .reading-room-page #site-nav a {
     display: block;
     padding: 0.7rem 0.9rem;
@@ -1175,14 +1178,12 @@ body.reading-room-dialog-open {
     font-size: .8rem;
   }
   .reading-room-page .hero-actions {
+    flex-direction: row;
     flex-wrap: wrap;
-  }
-  .reading-room-page .hero-inner {
-    padding-top: 8.25rem;
   }
   .reading-room-page .hero-actions .room-button {
     font-size: 0.84rem;
-    padding-inline: 0.64rem;
+    padding-inline: 0.45rem;
   }
   .reading-room-page .hero-actions .room-button svg {
     display: none;
@@ -1422,5 +1423,11 @@ body.reading-room-dialog-open {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 760px) {
+  html:has(.reading-room-page .cookie-popup[open]) {
+    scroll-padding-top: 14rem;
   }
 }

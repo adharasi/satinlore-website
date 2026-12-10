@@ -158,6 +158,26 @@ async function checkFirstSampleActivation() {
   } finally { release(); await context.close(); }
 }
 
+async function checkShortScreen(page) {
+  await page.evaluate(() => document.fonts.ready);
+  const visible = await page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const popup = box(".cookie-popup");
+    const controls = [".login", ".small-cta", ".hero-actions .primary", ".hero-actions .secondary",
+      ".cookie-popup .experience-close", ".cookie-options > button[value=reject]", ".cookie-options > button[value=accept]", ".cookie-options summary"];
+    return {
+      width: document.documentElement.scrollWidth,
+      clear: popup.top >= box(".topbar").bottom && popup.bottom <= box(".hero-kicker").top && popup.bottom < box("#hero-title").top,
+      blocked: controls.filter(selector => {
+        const r = box(selector);
+        return r.height < 44 || r.top < 0 || r.bottom > innerHeight ||
+          !document.querySelector(selector).contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }),
+    };
+  });
+  assert.deepEqual(visible, {width: 320, clear: true, blocked: []});
+}
+
 async function checkCookieForms() {
   const context = await browser.newContext({viewport: {width: 320, height: 568}, javaScriptEnabled: false});
   try {
@@ -167,7 +187,7 @@ async function checkCookieForms() {
       await context.clearCookies();
       await page.goto(origin);
       await notice.waitFor();
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await checkShortScreen(page);
       await page.locator(".login").click({trial: true, timeout: 4000});
       await page.locator('[data-metric-cta="hero"]').click({trial: true, timeout: 4000});
       if (action === "save") {
@@ -184,6 +204,7 @@ async function checkCookieForms() {
     await context.clearCookies();
     await context.setExtraHTTPHeaders({DNT: "1"});
     await page.goto(origin);
+    await checkShortScreen(page);
     assert.equal(await notice.locator('[value="accept"]').isDisabled(), true);
     for (const route of ["/help", "/faq"]) {
       const result = await context.request.get(origin + route, {maxRedirects: 0});
@@ -212,15 +233,21 @@ async function checkLaunchHome() {
     assert.equal(await primary.getAttribute("href"), "https://app.satinlore.com/signup");
     await primary.click({trial: true, timeout: 4000});
     assert.equal(await page.locator(".hero-art img").evaluate(image => new URL(image.currentSrc).pathname), "/images/reading-room/hero-960.avif");
-    await reject.click();
-    await consent.waitFor({state: "hidden"});
+    await page.setViewportSize({width: 320, height: 568});
+    await checkShortScreen(page);
     await page.getByRole("button", {name: "Open navigation"}).focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.locator(":focus").textContent(), "Reading room");
+    await page.locator("#site-nav a").first().click({trial: true, timeout: 4000});
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(":focus").textContent(), "How it works");
     await page.keyboard.press("Escape");
     assert.equal(await page.locator(":focus").getAttribute("aria-label"), "Open navigation");
+    await consent.waitFor({state: "visible", timeout: 4000});
+    assert.equal((await context.cookies()).some(c => c.name === "satinlore_consent"), false);
+    await reject.click();
+    await consent.waitFor({state: "hidden"});
+    await page.setViewportSize({width: 390, height: 844});
     const sample = page.getByRole("button", {name: "Read The Midnight Garden, a gothic romance sample"});
     await sample.click();
     const dialog = page.locator("#sample-dialog");
