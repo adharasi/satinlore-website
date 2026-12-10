@@ -92,15 +92,30 @@ try {
   const site = await mailRuntime.getWorker("site");
   const denied = await site.fetch("https://satinlore.com/sendCode", { method: "POST", body: "synthetic" });
   assert.ok([404, 405].includes(denied.status), `public mail path returned ${denied.status}`);
+  const code = "012345";
   for (const purpose of ["verify", "reset"]) {
-    assert.equal((await submit("reader@example.test", "123456", purpose)).status, 204);
+    assert.equal((await submit("reader@example.test", code, purpose)).status, 204);
   }
   assert.equal(deliveries.length, 2);
-  assert.equal(deliveries[0].FromEmailAddress, "team@satinlore.com");
-  assert.deepEqual(deliveries[0].Destination.ToAddresses, ["reader@example.test"]);
-  assert.match(deliveries[0].Content.Simple.Subject.Data, /email verification/);
-  assert.match(deliveries[1].Content.Simple.Subject.Data, /password reset/);
-  assert.match(deliveries[0].Content.Simple.Body.Text.Data, /123456/);
+  for (const delivery of deliveries) {
+    assert.equal(delivery.FromEmailAddress, "team@satinlore.com");
+    assert.deepEqual(delivery.Destination.ToAddresses, ["reader@example.test"]);
+    const { Subject, Body } = delivery.Content.Simple;
+    assert.equal(Subject.Charset, "UTF-8");
+    assert.ok(!Subject.Data.includes(code), "the subject must exclude the code");
+    for (const part of [Body.Text, Body.Html]) {
+      assert.equal(part.Charset, "UTF-8");
+      assert.equal(part.Data.split(code).length, 2, "each alternative must include the exact code once");
+      assert.match(part.Data, /10 minutes/);
+    }
+    assert.ok(Body.Text.Data.split("\n").includes(code), "the leading-zero code stays intact on a separate line");
+    assert.match(Body.Html.Data, /<html\b/);
+    assert.doesNotMatch(Body.Html.Data, /<(?:img|script|form)\b/i);
+  }
+  assert.equal(deliveries[0].Content.Simple.Subject.Data, "Your SatinLore verification code");
+  assert.equal(deliveries[1].Content.Simple.Subject.Data, "Your SatinLore password reset code");
+  assert.match(deliveries[0].Content.Simple.Body.Text.Data, /verif|confirm/i);
+  assert.match(deliveries[1].Content.Simple.Body.Text.Data, /password/i);
   for (const fields of [["a@x.test,b@y.test", "123456", "verify"], ["reader@example.test", "bad-code", "verify"],
     ["reader@example.test", "123456", "marketing"]]) assert.equal((await submit(...fields)).status, 503);
   assert.equal(deliveries.length, 2);
