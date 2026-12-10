@@ -5,6 +5,7 @@ import {createBrowserExperienceRecorder, OPEN_PRIVACY_EVENT, PRIVACY_EVENT,
   type ExperienceRecorder, type ExperienceState} from "@/lib/experience-client";
 import {browserPrivacySignalOff, COOKIE_CATEGORIES, COOKIE_CHOICE_SYNC_EVENT, cookieConsentCookies, readCookieConsent} from "@/lib/cookie-consent.mjs";
 import {setPageAnalyticsAllowed} from "@/lib/SiteMetrics";
+import FirstVisitCookies from "@/lib/FirstVisitCookies";
 import "./website-experience.css";
 
 type Choices = {analytics: boolean; experience: boolean};
@@ -12,14 +13,15 @@ const NONE: Choices = {analytics: false, experience: false};
 const ALL: Choices = {analytics: true, experience: true};
 
 /** Shared category choices; never grant undisclosed purposes through an old preference. */
-export default function WebsiteExperience({compact = false, readerLaunch = false, showCookieNotice = false}: {
+export default function WebsiteExperience({compact = false, readerLaunch = false, showCookieNotice = false, privacySignal = false}: {
   compact?: boolean;
   readerLaunch?: boolean;
   showCookieNotice?: boolean;
+  privacySignal?: boolean;
 }) {
   const [choice, setChoice] = useState<Choices | null>(null);
   const [draft, setDraft] = useState<Choices>(NONE);
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState(privacySignal);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +38,7 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
     const engine = createBrowserExperienceRecorder(value => { if (mounted.current) setState(value); });
     recorder.current = engine;
     const sync = () => {
-      const next = readCookieConsent(document.cookie), off = browserPrivacySignalOff(navigator);
+      const next = readCookieConsent(document.cookie), off = privacySignal || browserPrivacySignalOff(navigator);
       setChoice(next); setDraft(next ? {analytics: next.analytics, experience: next.experience} : NONE);
       setBlocked(off); setReady(true);
       setPageAnalyticsAllowed(!!next?.analytics && !off && !localOff.current);
@@ -61,7 +63,7 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
       mounted.current = false; window.removeEventListener(PRIVACY_EVENT, changed); window.removeEventListener(OPEN_PRIVACY_EVENT, show); channel?.close();
       window.removeEventListener("pageshow", sync); void engine.stop({flush: true}); recorder.current = null;
     };
-  }, []);
+  }, [privacySignal]);
   useEffect(() => {
     if (!dialog.current) return;
     if (open && !dialog.current.open) dialog.current.showModal();
@@ -77,7 +79,7 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
   async function choose(next: Choices) {
     if (busy) return;
     setBusy(true); setMessage("");
-    const effective = browserPrivacySignalOff(navigator) ? NONE : next;
+    const effective = blocked || browserPrivacySignalOff(navigator) ? NONE : next;
     if (!effective.analytics) setPageAnalyticsAllowed(false);
     // Stop locally before any network request so refusing can never leave capture active.
     const removal = !effective.experience ? recorder.current?.stop({withdraw: true}) : null;
@@ -120,10 +122,12 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
     {compact ? <section className="experience-inline" aria-label="Cookie settings">
       <h3>Cookie settings</h3><p role="status">{!ready ? "Loading your cookie choices…" : blocked ? "Optional cookies and recordings are off because of your browser’s privacy signal." : !choice ? "Only essential tools are allowed until you choose." : !choice.analytics && !choice.experience ? "Non-essential cookies and recordings are rejected." : `Analytics ${choice.analytics ? "allowed" : "off"}. Website recordings ${choice.experience ? "allowed" : "off"}.`}</p>
       <button className="button" type="button" onClick={manage} disabled={!ready}>Manage cookie choices</button>
-    </section> : (ready ? choice === null : showCookieNotice) && !open ? <aside className="experience-banner" data-experience-consent-open="true" aria-label="Cookies on SatinLore">
+    </section> : (ready ? choice === null : showCookieNotice) && !open ? readerLaunch ? (
+      <FirstVisitCookies blocked={blocked} busy={busy} ready={ready} choose={choose} dismiss={() => void choose(NONE)} />
+    ) : <aside className="experience-banner" data-experience-consent-open="true" aria-label="Cookies on SatinLore">
       <h2>Cookies on SatinLore</h2>
       <p className="experience-purpose">We use essential cookies to run the website. With your permission, analytics and website recordings help us improve it.</p>
-      <p className="experience-detail">{readerLaunch ? "You can start reading with any cookie choice." : "You can accept all cookies, reject non-essential cookies or choose below. Your choice does not affect joining the waitlist."}</p>
+      <p className="experience-detail">You can accept all cookies, reject non-essential cookies or choose below. Your choice does not affect joining the waitlist.</p>
       {notice}{actions}<button className="experience-manage" type="button" onClick={manage} disabled={!ready || busy}>Manage choices</button>
       <p className="experience-detail"><a href="/privacy#measurement-choices">Cookie and privacy information</a></p>
     </aside> : null}
