@@ -116,6 +116,43 @@ async function startWebsite(launch) {
     try { return (await fetch(origin, {signal: AbortSignal.timeout(500)})).ok; } catch { return false; }
   }, "The isolated website server did not become ready.");
 }
+async function checkFirstSampleActivation() {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}});
+  let release;
+  const scriptsReady = new Promise(resolve => { release = resolve; });
+  try {
+    const page = await context.newPage();
+    await page.route("**/*", async route => {
+      if (route.request().resourceType() === "script") await scriptsReady;
+      await route.continue();
+    });
+    await page.goto(origin, {waitUntil: "commit"});
+    const historyLength = await page.evaluate(() => history.length);
+    const stars = page.locator('.story-card[data-sample="stars"]');
+    await stars.click();
+    const first = page.locator("#sample-opening-stars");
+    await first.waitFor({state: "visible"});
+    assert.match(await first.textContent(), /In the roof of the observatory/);
+    await first.getByRole("button", {name: "Close sample"}).click();
+    await first.waitFor({state: "hidden"});
+
+    await stars.click();
+    await first.waitFor({state: "visible"});
+    release();
+    const interactive = page.locator("#sample-dialog");
+    await interactive.waitFor({state: "visible"});
+    assert.equal(await interactive.getByRole("heading", {name: "Under Glass Stars"}).count(), 1);
+    await first.waitFor({state: "hidden"});
+    await interactive.getByRole("button", {name: "Next passage"}).click();
+    assert.match(await page.locator("#sample-count").textContent(), /2 of 3/);
+    await page.keyboard.press("Escape");
+    await interactive.waitFor({state: "hidden"});
+    assert.equal(await stars.evaluate(el => el === document.activeElement), true);
+    assert.equal(page.url(), origin + "/");
+    assert.equal(await page.evaluate(() => history.length), historyLength);
+  } finally { release(); await context.close(); }
+}
+
 async function checkLaunchHome() {
   const context = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, reducedMotion: "reduce"});
   try {
@@ -165,6 +202,7 @@ try {
   phase("checking public launch navigation and sample playback");
   await startWebsite(true);
   browser = await chromium.launch({headless: true});
+  await checkFirstSampleActivation();
   await checkLaunchHome();
   await stopOwnedServer();
   phase("starting isolated waitlist website");
