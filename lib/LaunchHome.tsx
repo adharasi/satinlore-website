@@ -8,7 +8,7 @@ import AfterHoursHome from "@/lib/AfterHoursHome";
 import { OPEN_PRIVACY_EVENT } from "@/lib/experience-client";
 import { READING_ROOM_LAYOUT } from "@/lib/experience-layout.mjs";
 import { READER_BILLING_URL, READER_LOGIN_URL, READER_SIGNUP_URL } from "@/lib/launch-marketing";
-import { mountReadingRoom } from "@/lib/reading-room.mjs";
+import { mountReadingRoom, stories } from "@/lib/reading-room.mjs";
 import "@/app/reading-room.css";
 
 function SampleCover({story}: {story: "garden" | "letter" | "stars"}) {
@@ -176,6 +176,7 @@ export default function LaunchHome({
                 className="hero-feature"
                 type="button"
                 data-sample="garden"
+                popoverTarget="sample-opening-garden"
                 aria-label="Read the featured sample, The Midnight Garden"
               >
                 <span className="feature-rule" aria-hidden="true"></span>
@@ -217,6 +218,7 @@ export default function LaunchHome({
                 <button
                   className="story-card garden"
                   data-sample="garden"
+                  popoverTarget="sample-opening-garden"
                   type="button"
                   aria-label="Read The Midnight Garden, a gothic romance sample"
                 >
@@ -250,6 +252,7 @@ export default function LaunchHome({
                 <button
                   className="story-card letter"
                   data-sample="letter"
+                  popoverTarget="sample-opening-letter"
                   type="button"
                   aria-label="Read Yours, in Ink, a love letter sample"
                 >
@@ -283,6 +286,7 @@ export default function LaunchHome({
                 <button
                   className="story-card stars"
                   data-sample="stars"
+                  popoverTarget="sample-opening-stars"
                   type="button"
                   aria-label="Read Under Glass Stars, a romantic fantasy sample"
                 >
@@ -407,6 +411,24 @@ export default function LaunchHome({
             </div>
           </div>
         </footer>
+        {!preview && Object.entries(stories).map(([key, story]) => (
+          <section
+            key={key}
+            id={`sample-opening-${key}`}
+            className="sample-opening"
+            data-opening-story={key}
+            popover="auto"
+            role="dialog"
+            aria-labelledby={`sample-opening-title-${key}`}
+          >
+            <p className="mini-label">{story.genre}</p>
+            <h2 id={`sample-opening-title-${key}`}>{story.title}</h2>
+            <p>{story.passages[0].text}</p>
+            <button type="button" className="room-button secondary" popoverTarget={`sample-opening-${key}`} popoverTargetAction="hide">
+              Close sample
+            </button>
+          </section>
+        ))}
         <dialog id="sample-dialog" aria-labelledby="sample-title">
           <div className="reader-banner">
             <picture>
