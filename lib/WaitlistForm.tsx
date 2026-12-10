@@ -45,7 +45,7 @@ export default function WaitlistForm() {
     <label className="check-field optional-check"><input type="checkbox" checked={newsletter} onChange={event => setNewsletter(event.target.checked)} /><span>{NEWSLETTER_TEXT} <small>Your choice</small></span></label>
     {error && <p role="alert" className="form-error">{error}</p>}
     <button className="button submit-button" type="submit" disabled={busy}>{busy ? "Saving your place…" : "Join the beta waitlist"}<Arrow /></button>
-    <p className="form-fineprint">Free to join. No card needed. Read our <a href="/privacy">privacy note</a>.</p>
+    <p className="form-fineprint">Free to join. No card needed. Read our <a href="/waitlist-privacy">waitlist privacy notice</a>.</p>
   </form>;
 }
 
