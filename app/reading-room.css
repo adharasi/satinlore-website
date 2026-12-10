@@ -1426,7 +1426,13 @@ body.reading-room-dialog-open {
   }
 }
 
-@media (max-width: 600px) and (max-height: 760px) {
+/* Leave room alongside the headline for the first-visit popup on landscape phones. */
+@media (min-width: 601px) and (max-width: 980px) and (max-height: 830px) {
+  .reading-room-page .room-hero-copy { width: 53%; }
+  :where(.reading-room-page) h1 { font-size: 8vw; }
+  .reading-room-page .hero-actions { flex-wrap: wrap; }
+}
+@media (max-width: 600px) and (max-height: 830px) {
   html:has(.reading-room-page .cookie-popup[open]) {
     scroll-padding-top: 14rem;
   }

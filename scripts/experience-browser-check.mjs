@@ -106,7 +106,7 @@ async function startWebsite(launch) {
   child = spawn(process.execPath, [path.join(ROOT, "node_modules/wrangler/bin/wrangler.js"),
     "dev", "--local", "--config", path.join(ROOT, "dist/server/wrangler.json"),
     "--var", `MARKETING_LAUNCH_ENABLED:${launch}`,
-    "--persist-to", path.join(temporary, "state"), "--ip", "127.0.0.1", "--port", String(port)],
+    "--persist-to", path.join(temporary, "state"), "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", "0"],
     {cwd: ROOT, detached: isolatedServerGroup, env: {...process.env, WRANGLER_SEND_METRICS: "false"}, stdio: ["ignore", "pipe", "pipe"]});
   let spawnFailed = false; child.once("error", () => { spawnFailed = true; });
   const log = chunk => { serverLog = (serverLog + chunk).slice(-8000); };
@@ -206,12 +206,27 @@ async function checkCookieForms() {
     await page.goto(origin);
     await checkShortScreen(page);
     assert.equal(await notice.locator('[value="accept"]').isDisabled(), true);
-    for (const route of ["/help", "/faq"]) {
-      const result = await context.request.get(origin + route, {maxRedirects: 0});
+    const aliases = {
+      help: "help", faq: "help", login: "login", "sign-in": "login", signin: "login",
+      signup: "signup", "sign-up": "signup", register: "signup",
+    };
+    for (const [route, destination] of Object.entries(aliases)) {
+      const result = await context.request.get(origin + "/" + route + "?next=https://example.invalid/&code=example", {maxRedirects: 0});
       assert.equal(result.status(), 302);
       // Wrangler dev rewrites the configured host in Location to its local address.
-      assert.ok(["https://app.satinlore.com/help", `https://app.127.0.0.1:${port}/help`].includes(result.headers().location));
+      assert.ok([`https://app.satinlore.com/${destination}`, `https://app.127.0.0.1:${port}/${destination}`].includes(result.headers().location), route);
     }
+    const missing = await page.goto(origin + "/unknown-page");
+    assert.equal(missing.status(), 404);
+    assert.equal(await page.getByRole("heading", {name: "Page not found"}).count(), 1);
+    assert.equal(await page.getByRole("link", {name: "Go to homepage"}).getAttribute("href"), "/");
+    assert.equal(await page.getByRole("link", {name: "contact us"}).getAttribute("href"), "/contact");
+    await page.goto(origin + "/waitlist");
+    const brands = page.getByRole("link", {name: "SatinLore home", exact: true});
+    assert.deepEqual(await brands.evaluateAll(links => links.map(link => link.getAttribute("href"))), ["/", "/"]);
+    assert.equal(await page.getByRole("link", {name: "Start reading for free"}).getAttribute("href"), "https://app.satinlore.com/signup");
+    assert.equal(await page.getByRole("link", {name: "Sign in", exact: true}).getAttribute("href"), "https://app.satinlore.com/login");
+    assert.equal(await page.locator(".hero a.button").getAttribute("href"), "#waitlist");
   } finally { await context.close(); }
 }
 
@@ -233,6 +248,17 @@ async function checkLaunchHome() {
     assert.equal(await primary.getAttribute("href"), "https://app.satinlore.com/signup");
     await primary.click({trial: true, timeout: 4000});
     assert.equal(await page.locator(".hero-art img").evaluate(image => new URL(image.currentSrc).pathname), "/images/reading-room/hero-960.avif");
+    for (const [width, height] of [[390, 770], [375, 812], [667, 375], [812, 375], [1280, 720], [1680, 855]]) {
+      await page.setViewportSize({width, height});
+      const covered = await consent.evaluate(dialog => {
+        const popup = dialog.getBoundingClientRect();
+        return [".topbar", ".hero-kicker", "#hero-title", ".deck", ".hero-actions", ".control-note", ".hero-feature"].filter(selector => {
+          const r = document.querySelector(selector).getBoundingClientRect();
+          return r.right > popup.left && r.left < popup.right && r.top < popup.bottom && r.bottom > popup.top;
+        });
+      });
+      assert.deepEqual(covered, [], `Cookie popup at ${width} × ${height}`);
+    }
     await page.setViewportSize({width: 320, height: 568});
     await checkShortScreen(page);
     await page.getByRole("button", {name: "Open navigation"}).focus();
@@ -248,7 +274,7 @@ async function checkLaunchHome() {
     await reject.click();
     await consent.waitFor({state: "hidden"});
     await page.setViewportSize({width: 390, height: 844});
-    const sample = page.getByRole("button", {name: "Read The Midnight Garden, a gothic romance sample"});
+    const sample = page.getByRole("button", {name: /Gothic romance The Midnight Garden Read sample/i});
     await sample.click();
     const dialog = page.locator("#sample-dialog");
     await dialog.getByRole("button", {name: "Next beat"}).click();
