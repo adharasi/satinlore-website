@@ -42,10 +42,11 @@ export default {
     secured.headers.set("X-Content-Type-Options", "nosniff");
     secured.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     const path = new URL(request.url).pathname;
-    if (["/api/", "/admin", "/manage", "/confirm", "/contact"].some(prefix => path.startsWith(prefix))) {
+    if (["/api/", "/admin", "/manage", "/confirm"].some(prefix => path.startsWith(prefix))) {
       secured.headers.set("Cache-Control", "no-store");
       secured.headers.set("X-Robots-Tag", "noindex, nofollow");
     }
+    if (path === "/contact" || path === "/contact/") secured.headers.set("Cache-Control", "no-store");
     return secured;
   },
 };
