@@ -12,7 +12,11 @@ const NONE: Choices = {analytics: false, experience: false};
 const ALL: Choices = {analytics: true, experience: true};
 
 /** Shared category choices; never grant undisclosed purposes through an old preference. */
-export default function WebsiteExperience({compact = false, readerLaunch = false}: {compact?: boolean; readerLaunch?: boolean}) {
+export default function WebsiteExperience({compact = false, readerLaunch = false, showCookieNotice = false}: {
+  compact?: boolean;
+  readerLaunch?: boolean;
+  showCookieNotice?: boolean;
+}) {
   const [choice, setChoice] = useState<Choices | null>(null);
   const [draft, setDraft] = useState<Choices>(NONE);
   const [blocked, setBlocked] = useState(false);
@@ -104,8 +108,8 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
     } finally { if (mounted.current) setBusy(false); }
   }
   const actions = <div className="experience-choice-actions">
-    <button className="experience-choice" type="button" disabled={busy} onClick={() => void choose(NONE)}>Reject non-essential cookies</button>
-    <button className="experience-choice" type="button" disabled={busy || blocked} onClick={() => void choose(ALL)}>Accept all cookies</button>
+    <button className="experience-choice" type="button" disabled={!ready || busy} onClick={() => void choose(NONE)}>Reject non-essential cookies</button>
+    <button className="experience-choice" type="button" disabled={!ready || busy || blocked} onClick={() => void choose(ALL)}>Accept all cookies</button>
   </div>;
   const notice = <>
     {blocked && <p className="experience-privacy-status" role="status">Your browser sends a privacy signal. Optional analytics and recordings stay off.</p>}
@@ -116,11 +120,11 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
     {compact ? <section className="experience-inline" aria-label="Cookie settings">
       <h3>Cookie settings</h3><p role="status">{!ready ? "Loading your cookie choices…" : blocked ? "Optional cookies and recordings are off because of your browser’s privacy signal." : !choice ? "Only essential tools are allowed until you choose." : !choice.analytics && !choice.experience ? "Non-essential cookies and recordings are rejected." : `Analytics ${choice.analytics ? "allowed" : "off"}. Website recordings ${choice.experience ? "allowed" : "off"}.`}</p>
       <button className="button" type="button" onClick={manage} disabled={!ready}>Manage cookie choices</button>
-    </section> : ready && choice === null && !open ? <aside className="experience-banner" data-experience-consent-open="true" aria-label="Cookies on SatinLore">
+    </section> : (ready ? choice === null : showCookieNotice) && !open ? <aside className="experience-banner" data-experience-consent-open="true" aria-label="Cookies on SatinLore">
       <h2>Cookies on SatinLore</h2>
       <p className="experience-purpose">We use essential cookies to run the website. With your permission, analytics and website recordings help us improve it.</p>
-      <p className="experience-detail">You can accept all cookies, reject non-essential cookies or choose below. {readerLaunch ? "You can start reading with either choice." : "Your choice does not affect joining the waitlist."}</p>
-      {notice}{actions}<button className="experience-manage" type="button" onClick={manage} disabled={busy}>Manage choices</button>
+      <p className="experience-detail">{readerLaunch ? "You can start reading with any cookie choice." : "You can accept all cookies, reject non-essential cookies or choose below. Your choice does not affect joining the waitlist."}</p>
+      {notice}{actions}<button className="experience-manage" type="button" onClick={manage} disabled={!ready || busy}>Manage choices</button>
       <p className="experience-detail"><a href="/privacy#measurement-choices">Cookie and privacy information</a></p>
     </aside> : null}
     <dialog className="experience-dialog" ref={dialog} onCancel={event => { event.preventDefault(); close(); }} onClose={() => setOpen(false)} data-experience-consent-open={open ? "true" : undefined} aria-labelledby="experience-choices-heading">

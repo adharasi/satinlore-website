@@ -19,7 +19,7 @@
 }
 .reading-room-page {
   color-scheme: dark;
-  --ink: #110f12;
+  --room-background: #110f12;
   --panel: #1b171c;
   --line: #3b3038;
   --ivory: #f6efe8;
@@ -40,7 +40,7 @@ html:has(.reading-room-page) {
 }
 .reading-room-page {
   margin: 0;
-  background: var(--ink);
+  background: var(--room-background);
   color: var(--ivory);
   font: 400 1rem/1.55 var(--sans);
   text-rendering: optimizeLegibility;
@@ -48,35 +48,35 @@ html:has(.reading-room-page) {
 body.reading-room-dialog-open {
   overflow: hidden;
 }
-.reading-room-page button,
-.reading-room-page a {
+:where(.reading-room-page) button,
+:where(.reading-room-page) a {
   font: inherit;
   -webkit-tap-highlight-color: transparent;
 }
-.reading-room-page a {
+:where(.reading-room-page) a {
   color: inherit;
   text-decoration: none;
 }
-.reading-room-page button {
+:where(.reading-room-page) button {
   color: inherit;
   cursor: pointer;
 }
-.reading-room-page button:disabled {
+:where(.reading-room-page) button:disabled {
   cursor: default;
 }
 .reading-room-page :focus-visible {
   outline: 2px solid #ffd4de;
   outline-offset: 5px;
 }
-.reading-room-page h1,
-.reading-room-page h2,
-.reading-room-page h3,
-.reading-room-page p {
+:where(.reading-room-page) h1,
+:where(.reading-room-page) h2,
+:where(.reading-room-page) h3,
+:where(.reading-room-page) p {
   margin: 0;
 }
-.reading-room-page h1,
-.reading-room-page h2,
-.reading-room-page h3,
+:where(.reading-room-page) h1,
+:where(.reading-room-page) h2,
+:where(.reading-room-page) h3,
 .reading-room-page .room-brand,
 .reading-room-page .feature-name,
 .reading-room-page .card-title {
@@ -124,7 +124,7 @@ body.reading-room-dialog-open {
   top: 8px;
   left: 8px;
   background: var(--ivory);
-  color: var(--ink);
+  color: var(--room-background);
   padding: 0.6rem 1rem;
   z-index: 20;
 }
@@ -188,6 +188,9 @@ body.reading-room-dialog-open {
   gap: 1.5rem;
 }
 .reading-room-page .small-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
   border: 1px solid #a57d86;
   color: #f3d4d8;
@@ -227,6 +230,11 @@ body.reading-room-dialog-open {
   z-index: -1;
   inset: 0 0 0 20%;
   overflow: hidden;
+}
+.reading-room-page :is(.hero-art, .cover, .reader-banner) picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .reading-room-page .hero-art img {
   width: 100%;
@@ -300,13 +308,13 @@ body.reading-room-dialog-open {
   letter-spacing: 0;
   margin-inline: -0.25rem;
 }
-.reading-room-page h1 {
+:where(.reading-room-page) h1 {
   font-size: clamp(5.1rem, 6.6vw, 7.4rem);
   line-height: 0.91;
   letter-spacing: -0.048em;
   margin: 1.4rem 0 1.35rem;
 }
-.reading-room-page h1 em {
+:where(.reading-room-page) h1 em {
   color: #ebb6bd;
 }
 .reading-room-page .deck,
@@ -448,7 +456,7 @@ body.reading-room-dialog-open {
   width: 17px;
   height: 17px;
 }
-.reading-room-page h2 {
+:where(.reading-room-page) h2 {
   font-size: clamp(3rem, 4.3vw, 4.6rem);
   line-height: 1;
   letter-spacing: -0.044em;
@@ -682,7 +690,7 @@ body.reading-room-dialog-open {
   display: flex;
   gap: 1.6rem;
 }
-.reading-room-page dialog {
+.reading-room-page #sample-dialog {
   width: min(570px, calc(100% - 2rem));
   max-height: calc(100dvh - 2.5rem);
   padding: 0;
@@ -693,7 +701,7 @@ body.reading-room-dialog-open {
   box-shadow: 0 30px 100px #000a;
   overscroll-behavior: contain;
 }
-.reading-room-page dialog::backdrop {
+.reading-room-page #sample-dialog::backdrop {
   background: rgba(11, 8, 13, 0.78);
   backdrop-filter: blur(5px);
 }
@@ -792,7 +800,7 @@ body.reading-room-dialog-open {
   .reading-room-page .hero-art {
     left: 14%;
   }
-  .reading-room-page h1 {
+  :where(.reading-room-page) h1 {
     font-size: clamp(4.65rem, 8.05vw, 5.2rem);
   }
   .reading-room-page .deck {
@@ -943,8 +951,8 @@ body.reading-room-dialog-open {
   }
   .reading-room-page .menu-toggle {
     border: 0;
-    width: 32px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
   .reading-room-page .menu-toggle svg {
     width: 19px;
@@ -980,7 +988,7 @@ body.reading-room-dialog-open {
     font-size: 0.71rem;
     gap: 0.6rem;
   }
-  .reading-room-page h1 {
+  :where(.reading-room-page) h1 {
     font-size: clamp(2.75rem, 14.8vw, 4.55rem);
     letter-spacing: -0.047em;
     line-height: 0.91;
@@ -1117,7 +1125,7 @@ body.reading-room-dialog-open {
   .reading-room-page .footer-inner p {
     padding-left: 1rem;
   }
-  .reading-room-page dialog {
+  .reading-room-page #sample-dialog {
     max-height: calc(100dvh - 1rem);
     width: min(570px, calc(100% - 1rem));
   }
@@ -1129,6 +1137,12 @@ body.reading-room-dialog-open {
   }
   .reading-room-page .reader-actions .room-button {
     padding: 0.6rem 0.8rem;
+  }
+}
+@media (max-width: 410px) {
+  .reading-room-page .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 @media (max-width: 365px) {
@@ -1143,9 +1157,6 @@ body.reading-room-dialog-open {
   }
   .reading-room-page .account-links {
     gap: 0.15rem;
-  }
-  .reading-room-page .menu-toggle {
-    width: 28px;
   }
   .reading-room-page .hero-actions {
     flex-wrap: wrap;
@@ -1342,7 +1353,7 @@ body.reading-room-dialog-open {
   }
 }
 
-.reading-room-page dialog {
+.reading-room-page #sample-dialog {
   margin: auto;
 }
 .reading-room-page .footer-inner div {
@@ -1361,31 +1372,46 @@ body.reading-room-dialog-open {
   color: var(--rose);
 }
 
-.reading-room-page + .website-experience {
+.reading-room-page .website-experience {
   color-scheme: dark;
 }
-.reading-room-page + .website-experience :is(.experience-banner, .experience-dialog) {
+.reading-room-page .website-experience :is(.experience-banner, .experience-dialog) {
   background: #201a20;
   color: #f6efe8;
   border-color: #6b5360;
 }
-.reading-room-page + .website-experience :is(.experience-detail, .cookie-category-required) {
+.reading-room-page .website-experience :is(.experience-detail, .cookie-category-required) {
   color: #d0c0ca;
 }
-.reading-room-page + .website-experience :is(.experience-choice, .experience-manage, .experience-done) {
+.reading-room-page .website-experience :is(.experience-choice, .experience-manage, .experience-done) {
   background: #33252f;
   color: #f3d3dc;
   border-color: #967181;
 }
-.reading-room-page + .website-experience :is(.experience-choice, .experience-manage):hover:not(:disabled) {
+.reading-room-page .website-experience :is(.experience-choice, .experience-manage):hover:not(:disabled) {
   background: #45303d;
 }
-.reading-room-page + .website-experience :focus-visible {
+.reading-room-page .website-experience :focus-visible {
   outline-color: #f2b5c3;
 }
-.reading-room-page + .website-experience .cookie-category {
+.reading-room-page .website-experience .cookie-category {
   border-color: #584653;
 }
-.reading-room-page + .website-experience input {
+.reading-room-page .website-experience input {
   accent-color: #e8aab3;
+}
+
+@media (max-width: 780px) {
+  .reading-room-page .experience-banner {
+    position: static;
+    width: min(38rem, calc(100% - 2rem));
+    max-height: none;
+    margin: 1rem auto;
+    box-shadow: none;
+  }
+  .reading-room-page .footer-inner div :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
