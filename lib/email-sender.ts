@@ -2,6 +2,7 @@ import { GetAccountCommand, GetEmailIdentityCommand, SendEmailCommand, SESv2Clie
 import { FetchHttpHandler } from "@smithy/fetch-http-handler";
 import { buildConfirmationEmail, buildFounderAlertEmail, buildWelcomeEmail, emailPublicOrigin, type EmailContent } from "./email-content";
 import { buildSurveyEmail } from "./survey-email";
+import { readerCodeMessage } from "./reader-code-message.mjs";
 
 export type EmailSettings = {
   enabled: boolean;
@@ -71,15 +72,10 @@ async function send(settings: EmailSettings, email: string, content: EmailConten
 
 /** Fixed account-security templates. RPC callers cannot set the sender, subject, URLs or body. */
 export async function sendReaderAccountCode(settings: EmailSettings, recipient: string, code: string, purpose: "verify" | "reset"): Promise<void> {
-  if (typeof code !== "string" || !/^[0-9]{6}$/.test(code) || (purpose !== "verify" && purpose !== "reset")) {
-    throw new Error("Invalid account email");
-  }
   if (typeof recipient !== "string" || !validRecipient(recipient) || /[,;:()\[\]"]/.test(recipient)) {
     throw new Error("Invalid account recipient");
   }
-  const action = purpose === "reset" ? "password reset" : "email verification";
-  const text = `Your SatinLore ${action} code is ${code}. It expires in 10 minutes. Enter it on app.satinlore.com to continue. If you did not request this code, you can ignore this email.`;
-  await send(settings, recipient, { subject: `Your SatinLore ${action} code`, text, html: `<p>${text}</p>`, headers: [] });
+  await send(settings, recipient, { ...readerCodeMessage(code, purpose), headers: [] });
 }
 
 export function sendConfirmation(settings: EmailSettings, input: { email: string; firstName: string; confirmToken: string; manageToken: string }): Promise<string> {
