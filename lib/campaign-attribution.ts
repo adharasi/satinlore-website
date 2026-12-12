@@ -16,7 +16,9 @@ function token(request:Request) {
 }
 export function campaignAllowed(request:Request) {
   return new URL(request.url).origin===SITE && !requestPrivacySignalOff(request.headers) &&
-    cookieCategoryAllowed(request.headers.get("Cookie")||"","analytics");
+    cookieCategoryAllowed(request.headers.get("Cookie")||"","analytics") &&
+    !request.headers.has("CF-Access-JWT-Assertion") && !/bot|crawler|spider|preview/i.test(request.headers.get("User-Agent")||"") &&
+    !/prefetch|prerender/i.test((request.headers.get("Purpose")||"")+" "+(request.headers.get("Sec-Purpose")||"")) && !request.headers.has("Next-Router-Prefetch");
 }
 type Touch={id:string;placement:string;created_at:number;expires_at:number;claimed_at:number|null};
 export async function revokeWebsiteTouch(db:D1Database,request:Request) {
@@ -50,7 +52,10 @@ export async function campaignLanding(db:D1Database,request:Request,response:Res
 }
 export async function campaignRoute(db:D1Database,request:Request,enabled:boolean,now=Date.now()):Promise<Response|null>{
   const url=new URL(request.url);
-  if(url.origin!==SITE)return null;
+  if(url.origin!==SITE){
+    if(url.pathname==="/api/campaign/signup"&&request.method==="GET")return new Response(null,{status:303,headers:{...headersOff,Location:SIGNUP}});
+    return null;
+  }
   const short=/^\/c\/([a-z0-9]+)\/?$/.exec(url.pathname);
   if(short&&request.method==="GET"){
     const code=placement(short[1]);

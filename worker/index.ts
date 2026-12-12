@@ -26,7 +26,7 @@ const campaignEnabled = (env: Cloudflare.Env) => (env as Cloudflare.Env & {CAMPA
 // Only Workers bound to this named entrypoint can invoke the mailer.
 export class ReaderAuthMailer extends WorkerEntrypoint<Cloudflare.Env> {
   async claimCampaign(token: string) { return campaignEnabled(this.env) ? claimCampaign(this.env.DB,token) : null; }
-  async activeCampaigns(refs: string[]) { return campaignEnabled(this.env) ? activeCampaigns(this.env.DB,refs) : []; }
+  async activeCampaigns(refs: string[]) { if(!campaignEnabled(this.env))throw Error("Campaign measurement disabled"); return activeCampaigns(this.env.DB,refs); }
   async withdrawCampaign(ref: string) { await withdrawCampaign(this.env.DB,ref); }
   async sendCode(recipient: string, code: string, purpose: "verify" | "reset"): Promise<void> {
     await sendReaderAccountCode(senderSettings(this.env), recipient, code, purpose);
@@ -38,7 +38,7 @@ export default {
     const surveyEnabled = (env as Cloudflare.Env & { SURVEY_EMAIL_ENABLED?: string }).SURVEY_EMAIL_ENABLED === "true";
     ctx.waitUntil((async () => {
       await purgeExpiredRecords(env.DB);
-      if (campaignEnabled(env)) await purgeCampaigns(env.DB).catch(()=>undefined);
+      await purgeCampaigns(env.DB).catch(()=>undefined);
       return processSurveyEmailJobs(env.DB, senderSettings(env), { enabled: surveyEnabled, tokenSecret: env.ABUSE_SALT || "" });
     })());
   },

@@ -164,3 +164,16 @@ export const websiteVisualBatches = sqliteTable("website_visual_batches", {
   byteCount: integer("byte_count").notNull(),
   createdAt: integer("created_at").notNull(),
 }, table => [primaryKey({ columns: [table.sessionId, table.seq] })]);
+
+export const campaignTouches = sqliteTable("campaign_touches", {
+  id: text("id").primaryKey().notNull(),
+  placement: text("placement").notNull(),
+  createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+  claimedAt: integer("claimed_at"),
+}, table=>[index("campaign_touches_expiry").on(table.expiresAt)]);
+export const campaignHandoffs = sqliteTable("campaign_handoffs", {
+  hash: text("hash").primaryKey().notNull(),
+  touchId: text("touch_id").notNull().references(()=>campaignTouches.id,{onDelete:"cascade"}),
+  expiresAt: integer("expires_at").notNull(),
+}, table=>[index("campaign_handoffs_expiry").on(table.expiresAt)]);

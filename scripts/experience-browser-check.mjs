@@ -154,7 +154,7 @@ async function checkFirstSampleActivation() {
     assert.equal(page.url(), origin + "/");
     assert.equal(await page.evaluate(() => history.length), historyLength);
     assert.equal(await notice.count(), 0, "A notice closed before hydration should stay closed.");
-    assert.equal((await context.cookies()).find(c => c.name === "satinlore_consent")?.value, "v2.0.0");
+    assert.equal((await context.cookies()).find(c => c.name === "satinlore_consent")?.value, "v3.0.0");
   } finally { release(); await context.close(); }
 }
 
@@ -183,7 +183,7 @@ async function checkCookieForms() {
   try {
     const page = await context.newPage();
     const notice = page.getByRole("dialog", {name: "Cookies on SatinLore"});
-    for (const [action, value] of [["reject", "v2.0.0"], ["accept", "v2.1.1"], ["save", "v2.1.0"]]) {
+    for (const [action, value] of [["reject", "v3.0.0"], ["accept", "v3.1.1"], ["save", "v3.1.0"]]) {
       await context.clearCookies();
       await page.goto(origin);
       await notice.waitFor();
@@ -307,7 +307,7 @@ async function checkLaunchHome() {
     await reject.focus();
     await page.keyboard.press("Escape");
     await consent.waitFor({state: "hidden"});
-    await eventually(async () => (await context.cookies()).find(c => c.name === "satinlore_consent")?.value === "v2.0.0", "Escape should leave optional cookies off.");
+    await eventually(async () => (await context.cookies()).find(c => c.name === "satinlore_consent")?.value === "v3.0.0", "Escape should leave optional cookies off.");
   } finally { await context.close(); }
 }
 

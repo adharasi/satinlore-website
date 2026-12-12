@@ -7,7 +7,7 @@ const analytics = await import(new URL("../lib/site-analytics.ts", import.meta.u
 const { metricSource, metricReferrer, metricDevice, measurementAllowed, pageMetric, ctaMetric, consentPageMetric, recordConsentedPageView, recordMetric, analyticsRateLimit, trackPageView, readAnalyticsOverview } = analytics;
 const now = Date.UTC(2026, 10, 1, 12);
 const origin = "https://satinlore.com";
-function page(path = "/", headers: Record<string, string> = {}) { return new Request(origin + path, { headers: { "User-Agent": "Mozilla/5.0 Desktop", Cookie: "satinlore_consent=v2.1.1", ...headers } }); }
+function page(path = "/", headers: Record<string, string> = {}) { return new Request(origin + path, { headers: { "User-Agent": "Mozilla/5.0 Desktop", Cookie: "satinlore_consent=v3.1.1", ...headers } }); }
 function html(status = 200) { return new Response("<!doctype html><p>Synthetic page</p>", { status, headers: { "Content-Type": "text/html; charset=utf-8" } }); }
 function fixture() {
   const sqlite = new DatabaseSync(":memory:");
@@ -68,11 +68,11 @@ test("only successful public page HTML is counted, with private routes, bots, pr
   assert.equal(pageMetric(new Request(origin, { method: "POST" }), html(), now), null);
 });
 test("analytics requires the current category choice rather than a legacy or recording-only grant", () => {
-  for (const cookie of ["", "satinlore_measurement=on", "satinlore_replay=on", "satinlore_consent=v1.1.1", "satinlore_consent=v2.0.1", "satinlore_consent=v2.0.0"]) {
+  for (const cookie of ["", "satinlore_measurement=on", "satinlore_replay=on", "satinlore_consent=v1.1.1", "satinlore_consent=v3.0.1", "satinlore_consent=v3.0.0"]) {
     assert.equal(measurementAllowed(page("/", {Cookie: cookie})), false);
     assert.equal(pageMetric(page("/", {Cookie: cookie}), html(), now), null);
   }
-  assert.equal(measurementAllowed(page("/", {Cookie: "satinlore_consent=v2.1.0; satinlore_measurement=off"})), true, "A fresh explicit category choice supersedes the old compatibility preference.");
+  assert.equal(measurementAllowed(page("/", {Cookie: "satinlore_consent=v3.1.0; satinlore_measurement=off"})), true, "A fresh explicit category choice supersedes the old compatibility preference.");
 });
 test("CTA input is bounded to the approved homepage actions and cannot become a data collection endpoint", () => {
   const body = { event: "cta_click", page: "/", surface: "hero", source: "instagram" };
@@ -89,7 +89,7 @@ test("post-consent views accept only coarse homepage data and use the ordinary d
   await recordConsentedPageView(driver, request, metric, "synthetic-salt", now);
   const counts = sqlite.prepare("SELECT event,SUM(count) count FROM website_metrics GROUP BY event ORDER BY event").all();
   assert.deepEqual(counts.map(row => [row.event, row.count]), [["page_view", 1], ["unique_page_view", 1], ["unique_visitor", 1]]);
-  const refused = page("/api/metrics", {Cookie: "satinlore_consent=v2.0.1", "CF-Connecting-IP": "192.0.2.10"});
+  const refused = page("/api/metrics", {Cookie: "satinlore_consent=v3.0.1", "CF-Connecting-IP": "192.0.2.10"});
   await recordConsentedPageView(driver, refused, metric, "synthetic-salt", now + 1);
   assert.equal(sqlite.prepare("SELECT SUM(count) count FROM website_metrics WHERE event='page_view'").get()?.count, 1);
 });
@@ -136,7 +136,7 @@ test("public counter endpoint rejects cross-origin and unexpected data, honors p
     if (specifier === "@/lib/waitlist-server") return { database: () => ({}), runtime: () => ({ ABUSE_SALT: "synthetic" }), response: (body: unknown, status = 200) => Response.json(body, { status }) };
     throw new Error("Unexpected dependency");
   }, exported);
-  const request = (body: unknown, headers: Record<string, string> = {}) => new Request(origin + "/api/metrics", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", Cookie: "satinlore_consent=v2.1.1", ...headers }, body: JSON.stringify(body) });
+  const request = (body: unknown, headers: Record<string, string> = {}) => new Request(origin + "/api/metrics", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", Cookie: "satinlore_consent=v3.1.1", ...headers }, body: JSON.stringify(body) });
   const body = { event: "cta_click", page: "/", surface: "hero", source: "x" };
   assert.equal((await exported.POST!(request(body, { Origin: "https://foreign.example.test" }))).status, 400);
   assert.equal((await exported.POST!(request({ ...body, email: "private@example.test" }))).status, 400);
