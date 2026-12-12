@@ -9,7 +9,7 @@ const { ExperienceRecorder, replayPermitted } = await import(new URL("../lib/exp
 const layoutHelpers = await import(new URL("../lib/experience-layout.mjs", import.meta.url).href);
 const cookieHelpers = await import(new URL("../lib/cookie-consent.mjs", import.meta.url).href);
 const visualHelpers = await import(new URL("../lib/visual-replay-client.mjs", import.meta.url).href);
-const CONSENT = "satinlore_consent=v2.1.1; satinlore_replay=on";
+const CONSENT = "satinlore_consent=v3.1.1; satinlore_replay=on";
 const SID = "11111111-1111-4111-8111-111111111111";
 const TOKEN = "a".repeat(64);
 const admission = () => ({ ok: true, sid: SID, token: TOKEN, maxDurationMs: 600000 });

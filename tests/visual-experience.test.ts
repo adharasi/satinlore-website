@@ -8,7 +8,7 @@ const { purgeExpiredRecords } = await import(new URL("../lib/data-retention.ts",
 
 const origin = "https://satinlore.com", now = Date.UTC(2026, 10, 2, 20);
 const start = {action:"start",v:2,format:"rrweb-v1",layout:EXPERIENCE_LAYOUT,viewport:{w:1360,h:900,dh:9000},consent:true};
-function request(body: unknown = start, extra: Record<string,string> = {}) {return new Request(origin+"/api/experience",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json",Cookie:"satinlore_consent=v2.1.1","User-Agent":"Mozilla/5.0 Desktop","CF-Connecting-IP":"192.0.2.25",...extra},body:JSON.stringify(body)});}
+function request(body: unknown = start, extra: Record<string,string> = {}) {return new Request(origin+"/api/experience",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json",Cookie:"satinlore_consent=v3.1.1","User-Agent":"Mozilla/5.0 Desktop","CF-Connecting-IP":"192.0.2.25",...extra},body:JSON.stringify(body)});}
 function fixture(allMigrations=false){
   const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON;");
   if(!allMigrations)sqlite.exec("CREATE TABLE rate_limits(key TEXT PRIMARY KEY,count INTEGER,expires_at INTEGER);");
@@ -25,8 +25,8 @@ const visual=(s:{sid:string;token:string},seq=0,events:unknown[]=snapshot)=>({ac
 
 test("fresh category consent is required for visual admission; legacy consent cannot expand scope",async t=>{
   const {sqlite,db}=fixture();t.after(()=>sqlite.close());
-  for(const cookie of ["","satinlore_replay=on","satinlore_consent=v1.1.1","satinlore_consent=v2.1.0","satinlore_consent=v2.0.0"]){assert.equal(experienceConsentAllowed(request(start,{Cookie:cookie})),false);await assert.rejects(writeExperience(db,request(start,{Cookie:cookie}),start,"neutral-salt",now));}
-  const session=await writeExperience(db,request(start,{Cookie:"satinlore_consent=v2.0.1; satinlore_measurement=off"}),start,"neutral-salt",now) as {sid:string};
+  for(const cookie of ["","satinlore_replay=on","satinlore_consent=v1.1.1","satinlore_consent=v3.1.0","satinlore_consent=v3.0.0"]){assert.equal(experienceConsentAllowed(request(start,{Cookie:cookie})),false);await assert.rejects(writeExperience(db,request(start,{Cookie:cookie}),start,"neutral-salt",now));}
+  const session=await writeExperience(db,request(start,{Cookie:"satinlore_consent=v3.0.1; satinlore_measurement=off"}),start,"neutral-salt",now) as {sid:string};
   const row=sqlite.prepare("SELECT * FROM website_experience_sessions WHERE id=?").get(session.sid)!;
   assert.equal(row.visual_format,"rrweb-v1");assert.equal(row.consent_version,EXPERIENCE_CONSENT_VERSION);
   assert.equal(row.visual_event_count,0);assert.doesNotMatch(JSON.stringify(row),/Mozilla|192\.0\.2|neutral-salt/);
@@ -64,7 +64,7 @@ test("visual ownership, conflicting retries, time bounds and session caps fail c
 test("visual deletion, withdrawal and expiry keep unrelated and legacy recordings intact",async t=>{
   const {sqlite,db}=fixture();t.after(()=>sqlite.close());const one=await admitted(db),two=await admitted(db);
   await writeExperience(db,request(),visual(one),"neutral-salt",now+1);await writeExperience(db,request(),visual(two),"neutral-salt",now+1);
-  const withdraw={action:"withdraw",...one};await writeExperience(db,request(withdraw,{Cookie:"satinlore_consent=v2.0.0",DNT:"1"}),withdraw,undefined,now+2);
+  const withdraw={action:"withdraw",...one};await writeExperience(db,request(withdraw,{Cookie:"satinlore_consent=v3.0.0",DNT:"1"}),withdraw,undefined,now+2);
   assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM website_visual_batches WHERE session_id=?").get(one.sid)?.n,0);
   assert.equal((await readExperienceDetail(db,two.sid,now+3)).visual?.events.length,2);
   assert.equal((await deleteExperienceSession(db,two.sid)).deleted,true);assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM website_visual_batches").get()?.n,0);
@@ -151,7 +151,7 @@ test("withdrawal during a pending visual commit cannot recreate the deleted sess
   const waiting=new Promise<void>(resolve=>{release=resolve;});const reached=new Promise<void>(resolve=>{entered=resolve;});
   const delayed={...db,async batch(statements:D1PreparedStatement[]){entered();await waiting;return db.batch(statements);}} as D1Database;
   const pending=writeExperience(delayed,request(),visual(owned),"neutral-salt",now+2);await reached;
-  const withdrawal={action:"withdraw",...owned};await writeExperience(db,request(withdrawal,{Cookie:"satinlore_consent=v2.0.0",DNT:"1"}),withdrawal,undefined,now+3);
+  const withdrawal={action:"withdraw",...owned};await writeExperience(db,request(withdrawal,{Cookie:"satinlore_consent=v3.0.0",DNT:"1"}),withdrawal,undefined,now+3);
   release();await assert.rejects(pending);
   assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM website_experience_sessions WHERE id=?").get(owned.sid)?.n,0);
   assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM website_visual_batches WHERE session_id=?").get(owned.sid)?.n,0);

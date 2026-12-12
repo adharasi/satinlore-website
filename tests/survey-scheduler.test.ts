@@ -12,6 +12,8 @@ test("the Worker cron calls the durable queue with production bindings and keeps
   const pending: Promise<unknown>[] = [];
   const exported: { default?: { scheduled: (controller: unknown, env: unknown, ctx: unknown) => Promise<void> } } = {};
   new Function("require", "exports", source)((specifier: string) => {
+    if (specifier === "../lib/campaign-attribution") return {campaignRoute: async () => null, purgeCampaigns: async () => undefined};
+    if (specifier === "../lib/cookie-consent.mjs") return {};
     if (specifier === "cloudflare:workers") return { WorkerEntrypoint: class {} };
     if (specifier === "../lib/email-sender") return {};
     if (specifier === "vinext/server/fetch-handler") return { default: { fetch: async () => new Response("ok") } };

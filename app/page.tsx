@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { placementFrom } from "@/lib/campaign-placement.mjs";
 import { headers } from "next/headers";
 import { readCookieConsent, requestPrivacySignalOff } from "@/lib/cookie-consent.mjs";
 import LaunchHome from "@/lib/LaunchHome";
@@ -18,11 +19,16 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default async function Home() {
+export default async function Home({searchParams}: {searchParams?: Promise<Record<string, string | string[] | undefined>>} = {}) {
   const current = marketingLaunch(runtime());
   if (!current.launch) return <MarketingHome />;
   const requestHeaders = await headers();
   const cookie = requestHeaders.get("Cookie") ?? "";
-  return <LaunchHome billing={current.billing} showCookieNotice={readCookieConsent(cookie) === null}
+  const params = new URLSearchParams();
+  for (const [key,value] of Object.entries(await searchParams || {})) {
+    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) params.append(key,item);
+  }
+  const campaignEnabled = (runtime() as ReturnType<typeof runtime> & {CAMPAIGN_ATTRIBUTION_ENABLED?:string}).CAMPAIGN_ATTRIBUTION_ENABLED === "true";
+  return <LaunchHome campaignEnabled={campaignEnabled} placement={placementFrom(params)} billing={current.billing} showCookieNotice={readCookieConsent(cookie) === null}
     privacySignal={requestPrivacySignalOff(requestHeaders)} />;
 }

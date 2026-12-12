@@ -4,6 +4,7 @@ import {useEffect, useRef} from "react";
 import {COOKIE_CATEGORIES, parseCookieChoice} from "@/lib/cookie-consent.mjs";
 
 type Props = {
+  placement?: string | null;
   blocked: boolean;
   busy: boolean;
   ready: boolean;
@@ -11,7 +12,7 @@ type Props = {
   dismiss: () => void;
 };
 
-export default function FirstVisitCookies({blocked, busy, ready, choose, dismiss}: Props) {
+export default function FirstVisitCookies({blocked, busy, ready, choose, dismiss, placement}: Props) {
   const popup = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function FirstVisitCookies({blocked, busy, ready, choose, dismiss
         const choice = parseCookieChoice(fields);
         if (choice) choose(choice);
       }}>
+        {placement && <input type="hidden" name="placement" value={placement} />}
         <button type="submit" name="choice" value="reject" disabled={busy} aria-label="Reject all optional cookies">Reject all</button>
         <button type="submit" name="choice" value="accept" disabled={busy || blocked} aria-label="Accept all cookies">Accept all</button>
         <details>

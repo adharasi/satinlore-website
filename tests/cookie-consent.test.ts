@@ -7,7 +7,7 @@ const analytics = await import(new URL("../lib/site-analytics.ts", import.meta.u
 const {readCookieConsent, cookieCategoryAllowed, cookieConsentCookies, browserPrivacySignalOff, COOKIE_CATEGORIES, COOKIE_CONSENT_VERSION} = consent;
 
 test("only a current explicit consent grants optional categories; old, malformed and ambiguous values stay off", () => {
-  for (const cookie of ["", "satinlore_replay=on; satinlore_measurement=on", "satinlore_consent=v1.1.1", "satinlore_consent=v2.true.true", "satinlore_consent=v2.1.1.extra", "satinlore_consent=v2.1.1; satinlore_consent=v2.0.0"]) {
+  for (const cookie of ["", "satinlore_replay=on; satinlore_measurement=on", "satinlore_consent=v1.1.1", "satinlore_consent=v2.1.1", "satinlore_consent=v3.true.true", "satinlore_consent=v3.1.1.extra", "satinlore_consent=v3.1.1; satinlore_consent=v3.0.0"]) {
     assert.equal(readCookieConsent(cookie), null);
     assert.equal(cookieCategoryAllowed(cookie, "analytics"), false);
     assert.equal(cookieCategoryAllowed(cookie, "experience"), false);
@@ -15,17 +15,17 @@ test("only a current explicit consent grants optional categories; old, malformed
 });
 test("analytics and website recordings are independent and explicit choices replace compatibility preferences", () => {
   for (const analytics of [false, true]) for (const experience of [false, true]) {
-    const cookie = `other=neutral; satinlore_consent=v2.${Number(analytics)}.${Number(experience)}; satinlore_measurement=off; satinlore_replay=off`;
+    const cookie = `other=neutral; satinlore_consent=v3.${Number(analytics)}.${Number(experience)}; satinlore_measurement=off; satinlore_replay=off`;
     assert.deepEqual(readCookieConsent(cookie), {version: COOKIE_CONSENT_VERSION, analytics, experience});
     assert.equal(cookieCategoryAllowed(cookie, "analytics"), analytics);
     assert.equal(cookieCategoryAllowed(cookie, "experience"), experience);
   }
-  assert.equal(cookieCategoryAllowed("satinlore_consent=v2.1.1", "advertising" as "analytics"), false);
+  assert.equal(cookieCategoryAllowed("satinlore_consent=v3.1.1", "advertising" as "analytics"), false);
 });
 test("preference cookies contain no identity, expire in 180 days and are written behind an authoritative version", () => {
   const cookies = cookieConsentCookies({analytics: false, experience: true});
   assert.equal(cookies.length, 3);
-  assert.match(cookies[2], /^satinlore_consent=v2\.0\.1;/);
+  assert.match(cookies[2], /^satinlore_consent=v3\.0\.1;/);
   assert.ok(cookies.every((cookie: string) => cookie.endsWith("; Secure") && cookie.includes("Max-Age=15552000") && cookie.includes("Path=/; SameSite=Lax")));
   assert.doesNotMatch(cookies.join(" "), /visitor|token|session|email|localStorage/);
   assert.equal(COOKIE_CATEGORIES.filter((category: {optional: boolean}) => category.optional).length, 2);
@@ -58,26 +58,26 @@ function client(cookie = "", privacy = {}) {
 test("the actual analytics client counts the first accept once and never sends before consent or after rejection", () => {
   const app = client();
   app.click(); app.change(); assert.equal(app.requests.length, 0);
-  app.document.cookie = "satinlore_consent=v2.1.1"; app.change(); app.change();
+  app.document.cookie = "satinlore_consent=v3.1.1"; app.change(); app.change();
   assert.deepEqual(app.requests, [{event: "consent_page_view", page: "/", source: "other", referrer: "reddit"}]);
-  app.document.cookie = "satinlore_consent=v2.0.0"; app.change(); app.click();
-  app.document.cookie = "satinlore_consent=v2.1.0"; app.change();
+  app.document.cookie = "satinlore_consent=v3.0.0"; app.change(); app.click();
+  app.document.cookie = "satinlore_consent=v3.1.0"; app.change();
   assert.equal(app.requests.length, 1, "Rejecting and accepting again cannot duplicate this pageview.");
   app.click(); assert.equal(app.requests[1].event, "cta_click");
   assert.doesNotMatch(JSON.stringify(app.requests), /CANARY|reddit\.com|token|private/);
   app.cleanup(); assert.equal(app.docListeners.size, 0); assert.equal(app.winListeners.size, 0);
 });
 test("an initially consented page is counted at the edge and privacy signals or a failed-save override stop new client events", () => {
-  const already = client("satinlore_consent=v2.1.1"); already.change(); assert.equal(already.requests.length, 0);
+  const already = client("satinlore_consent=v3.1.1"); already.change(); assert.equal(already.requests.length, 0);
   already.disable(); already.click(); assert.equal(already.requests.length, 0, "A read-only preference cookie cannot keep client analytics on after Reject.");
   for (const privacy of [{doNotTrack: "1"}, {globalPrivacyControl: true}]) {
-    const app = client("", privacy); app.document.cookie = "satinlore_consent=v2.1.1"; app.change(); app.click(); assert.equal(app.requests.length, 0);
+    const app = client("", privacy); app.document.cookie = "satinlore_consent=v3.1.1"; app.change(); app.click(); assert.equal(app.requests.length, 0);
   }
-  const replayOnly = client("satinlore_consent=v2.0.1"); replayOnly.change(); replayOnly.click(); assert.equal(replayOnly.requests.length, 0);
+  const replayOnly = client("satinlore_consent=v3.0.1"); replayOnly.change(); replayOnly.click(); assert.equal(replayOnly.requests.length, 0);
 });
 test("a category grant synchronised from another tab can count the current eligible page once without rebroadcasting", () => {
-  const app = client("satinlore_consent=v2.0.0"); app.disable(); app.sync(); assert.equal(app.requests.length, 0);
-  app.document.cookie = "satinlore_consent=v2.1.0"; app.allow(); app.sync(); app.sync();
+  const app = client("satinlore_consent=v3.0.0"); app.disable(); app.sync(); assert.equal(app.requests.length, 0);
+  app.document.cookie = "satinlore_consent=v3.1.0"; app.allow(); app.sync(); app.sync();
   assert.equal(app.requests.length, 1); assert.equal(app.requests[0].event, "consent_page_view");
 });
 
@@ -88,9 +88,9 @@ const postChoice = (body: string, headers: Record<string, string> = {}) => POST(
 }));
 
 test("the native cookie form respects privacy signals, saves each category independently and returns home", async () => {
-  for (const [form, expected] of [["choice=accept", "v2.1.1"], ["choice=reject&analytics=on", "v2.0.0"],
-    ["choice=save&experience=on", "v2.0.1"], ["choice=save&analytics=on", "v2.1.0"],
-    ["choice=save&analytics=on&analytics=off", "v2.0.0"]]) {
+  for (const [form, expected] of [["choice=accept", "v3.1.1"], ["choice=reject&analytics=on", "v3.0.0"],
+    ["choice=save&experience=on", "v3.0.1"], ["choice=save&analytics=on", "v3.1.0"],
+    ["choice=save&analytics=on&analytics=off", "v3.0.0"]]) {
     const result = await postChoice(form, {Origin: "null", "Sec-Fetch-Site": "same-origin"});
     assert.equal(result.status, 303);
     assert.equal(result.headers.get("Location"), "/");
@@ -101,7 +101,7 @@ test("the native cookie form respects privacy signals, saves each category indep
   }
   for (const signal of ["DNT", "Sec-GPC"]) {
     const result = await postChoice("choice=accept", {[signal]: "1"});
-    assert.match(result.headers.get("Set-Cookie"), /satinlore_consent=v2\.0\.0;/);
+    assert.match(result.headers.get("Set-Cookie"), /satinlore_consent=v3\.0\.0;/);
   }
 });
 
@@ -116,5 +116,21 @@ test("the native cookie form refuses cross-site and malformed requests without s
   ])) {
     assert.ok([400, 403].includes(result.status));
     assert.equal(result.headers.has("Set-Cookie"), false);
+  }
+});
+
+test("native cookie fallback preserves only a single allowlisted placement on analytics accept",async()=>{
+  for(const [body,headers,expected] of [
+    ["choice=accept&placement=ttl01s",{},"/?placement=ttl01s"],
+    ["choice=save&analytics=on&placement=ja01a",{},"/?placement=ja01a"],
+    ["choice=reject&placement=ttl01s",{},"/"],
+    ["choice=save&experience=on&placement=ttl01s",{},"/"],
+    ["choice=accept&placement=ttl01s",{"Sec-GPC":"1"},"/"],
+    ["choice=accept&placement=ttl01s&placement=ja01",{},"/"],
+    ["choice=accept&placement=https%3A%2F%2Fevil.test",{},"/"]
+  ] as const){
+    const response=await postChoice(body,{...headers});
+    assert.equal(response.status,303);
+    assert.equal(response.headers.get("Location"),expected);
   }
 });
