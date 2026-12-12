@@ -16,8 +16,10 @@ function token(request:Request) {
 }
 export function campaignAllowed(request:Request) {
   return new URL(request.url).origin===SITE && !requestPrivacySignalOff(request.headers) &&
-    cookieCategoryAllowed(request.headers.get("Cookie")||"","analytics") &&
-    !request.headers.has("CF-Access-JWT-Assertion") && !/bot|crawler|spider|preview/i.test(request.headers.get("User-Agent")||"") &&
+    cookieCategoryAllowed(request.headers.get("Cookie")||"","analytics");
+}
+function eligibleNavigation(request:Request){
+  return !request.headers.has("CF-Access-JWT-Assertion") && !/bot|crawler|spider|preview/i.test(request.headers.get("User-Agent")||"") &&
     !/prefetch|prerender/i.test((request.headers.get("Purpose")||"")+" "+(request.headers.get("Sec-Purpose")||"")) && !request.headers.has("Next-Router-Prefetch");
 }
 type Touch={id:string;placement:string;created_at:number;expires_at:number;claimed_at:number|null};
@@ -39,7 +41,7 @@ async function ensureTouch(db:D1Database,request:Request,code:string|null,header
 }
 export async function campaignLanding(db:D1Database,request:Request,response:Response,now=Date.now()) {
   const url=new URL(request.url);
-  if(url.origin!==SITE||request.method!=="GET"||!response.ok)return response;
+  if(url.origin!==SITE||request.method!=="GET"||!response.ok||!eligibleNavigation(request))return response;
   const headers=new Headers(response.headers);
   if(!campaignAllowed(request)){
     if(!token(request))return response;
@@ -68,14 +70,14 @@ export async function campaignRoute(db:D1Database,request:Request,enabled:boolea
   const headers=new Headers(headersOff);
   if(signup)headers.set("Location",SIGNUP);
   try{
-    if(enabled&&campaignAllowed(request)){
+    if(enabled&&campaignAllowed(request)&&eligibleNavigation(request)){
       const touch=await ensureTouch(db,request,placementFrom(url.searchParams),headers,now);
       if(signup&&touch&&touch.claimed_at===null&&touch.created_at+WINDOW>now){
         const raw=random();
         await db.prepare("INSERT INTO campaign_handoffs(hash,touch_id,expires_at) VALUES(?,?,?)").bind(await digest(raw),touch.id,now+HANDOFF).run();
         headers.set("Location",SIGNUP+"#campaign="+raw);
       }
-    }else if(token(request))headers.append("Set-Cookie",await revokeWebsiteTouch(db,request));
+    }else if(!campaignAllowed(request)&&token(request))headers.append("Set-Cookie",await revokeWebsiteTouch(db,request));
   }catch{/* Optional measurement must not interrupt signup. */}
   return new Response(null,{status:signup?303:204,headers});
 }

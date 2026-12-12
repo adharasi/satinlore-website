@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
 import test from "node:test";
-import {campaignRoute, campaignLanding, claimCampaign, activeCampaigns, withdrawCampaign, purgeCampaigns} from "../lib/campaign-attribution.ts";
+const {campaignRoute, campaignLanding, claimCampaign, activeCampaigns, withdrawCampaign, purgeCampaigns} = await import(new URL("../lib/campaign-attribution.ts",import.meta.url).href);
 import {placementFrom,signupRelay} from "../lib/campaign-placement.mjs";
 const SITE="https://satinlore.com", now=Date.UTC(2026,11,12,12);
 function fixture(){
