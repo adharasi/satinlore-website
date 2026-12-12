@@ -7,6 +7,7 @@ import WebsiteExperience from "@/lib/WebsiteExperience";
 import AfterHoursHome from "@/lib/AfterHoursHome";
 import { OPEN_PRIVACY_EVENT } from "@/lib/experience-client";
 import { READING_ROOM_LAYOUT } from "@/lib/experience-layout.mjs";
+import { signupRelay } from "@/lib/campaign-placement.mjs";
 import { READER_BILLING_URL, READER_HELP_URL, READER_LOGIN_URL, READER_SIGNUP_URL } from "@/lib/launch-marketing";
 import { mountReadingRoom, stories } from "@/lib/reading-room.mjs";
 import "@/app/reading-room.css";
@@ -31,12 +32,16 @@ export default function LaunchHome({
   privacySignal = false,
   preview = false,
   historical = false,
+  campaignEnabled = false,
+  placement = null,
 }: {
   billing?: boolean;
   showCookieNotice?: boolean;
   privacySignal?: boolean;
   preview?: boolean;
   historical?: boolean;
+  campaignEnabled?: boolean;
+  placement?: string | null;
 }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -106,7 +111,7 @@ export default function LaunchHome({
               <a className="login" href={link(READER_LOGIN_URL)}>
                 Sign in
               </a>
-              <a className="small-cta" data-metric-cta="header" href={link(READER_SIGNUP_URL)}>
+              <a className="small-cta" data-metric-cta="header" href={link(campaignEnabled ? signupRelay(placement) : READER_SIGNUP_URL)}>
                 Sign up
               </a>
               <button
@@ -154,7 +159,7 @@ export default function LaunchHome({
                   matches the rhythm to each scene, from slow waves to quick pulses.
                 </p>
                 <div className="hero-actions">
-                  <a className="room-button primary" data-metric-cta="hero" href={link(READER_SIGNUP_URL)}>
+                  <a className="room-button primary" data-metric-cta="hero" href={link(campaignEnabled ? signupRelay(placement) : READER_SIGNUP_URL)}>
                     <svg aria-hidden="true">
                       <use href="#i-book" />
                     </svg>
@@ -190,7 +195,7 @@ export default function LaunchHome({
             </div>
           </section>
 
-          {!preview && <WebsiteExperience readerLaunch showCookieNotice={showCookieNotice} privacySignal={privacySignal} />}
+          {!preview && <WebsiteExperience readerLaunch placement={campaignEnabled ? placement : null} showCookieNotice={showCookieNotice} privacySignal={privacySignal} />}
 
           <section
             className="reading-room"
@@ -371,7 +376,7 @@ export default function LaunchHome({
                 </h2>
                 <p>Connect your toy whenever you’re ready.</p>
               </div>
-              <a className="room-button primary" data-metric-cta="controls" href={link(READER_SIGNUP_URL)}>
+              <a className="room-button primary" data-metric-cta="controls" href={link(campaignEnabled ? signupRelay(placement) : READER_SIGNUP_URL)}>
                 <svg aria-hidden="true">
                   <use href="#i-book" />
                 </svg>

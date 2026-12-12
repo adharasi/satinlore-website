@@ -5,6 +5,7 @@ import {createBrowserExperienceRecorder, OPEN_PRIVACY_EVENT, PRIVACY_EVENT,
   type ExperienceRecorder, type ExperienceState} from "@/lib/experience-client";
 import {browserPrivacySignalOff, COOKIE_CATEGORIES, COOKIE_CHOICE_SYNC_EVENT, cookieConsentCookies, readCookieConsent} from "@/lib/cookie-consent.mjs";
 import {setPageAnalyticsAllowed} from "@/lib/SiteMetrics";
+import { placementFrom } from "@/lib/campaign-placement.mjs";
 import FirstVisitCookies from "@/lib/FirstVisitCookies";
 import "./website-experience.css";
 
@@ -13,7 +14,8 @@ const NONE: Choices = {analytics: false, experience: false};
 const ALL: Choices = {analytics: true, experience: true};
 
 /** Shared category choices; never grant undisclosed purposes through an old preference. */
-export default function WebsiteExperience({compact = false, readerLaunch = false, showCookieNotice = false, privacySignal = false}: {
+export default function WebsiteExperience({compact = false, readerLaunch = false, showCookieNotice = false, privacySignal = false, placement = null}: {
+  placement?: string | null;
   compact?: boolean;
   readerLaunch?: boolean;
   showCookieNotice?: boolean;
@@ -93,6 +95,9 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
         setMessage("Your browser could not save this choice. Optional recording is stopped on this page. You can also use your browser’s privacy settings.");
         setOpen(true); return;
       }
+      // Synchronize the host-only campaign touch only after the choice is saved.
+      const code = effective.analytics ? placementFrom(new URLSearchParams(location.search)) : null;
+      try { await fetch("/api/campaign/consent" + (code ? "?placement=" + code : ""), {method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error"}); } catch { /* optional attribution is best effort */ }
       localOff.current = false; setPageAnalyticsAllowed(effective.analytics); setChoice(effective); setDraft(effective);
       const removed = await removal;
       window.dispatchEvent(new Event(PRIVACY_EVENT));
@@ -123,7 +128,7 @@ export default function WebsiteExperience({compact = false, readerLaunch = false
       <h3>Cookie settings</h3><p role="status">{!ready ? "Loading your cookie choices…" : blocked ? "Optional cookies and recordings are off because of your browser’s privacy signal." : !choice ? "Only essential tools are allowed until you choose." : !choice.analytics && !choice.experience ? "Non-essential cookies and recordings are rejected." : `Analytics ${choice.analytics ? "allowed" : "off"}. Website recordings ${choice.experience ? "allowed" : "off"}.`}</p>
       <button className="button" type="button" onClick={manage} disabled={!ready}>Manage cookie choices</button>
     </section> : (ready ? choice === null : showCookieNotice) && !open ? readerLaunch ? (
-      <FirstVisitCookies blocked={blocked} busy={busy} ready={ready} choose={choose} dismiss={() => void choose(NONE)} />
+      <FirstVisitCookies placement={placement} blocked={blocked} busy={busy} ready={ready} choose={choose} dismiss={() => void choose(NONE)} />
     ) : <aside className="experience-banner" data-experience-consent-open="true" aria-label="Cookies on SatinLore">
       <h2>Cookies on SatinLore</h2>
       <p className="experience-purpose">We use essential cookies to run the website. With your permission, analytics and website recordings help us improve it.</p>

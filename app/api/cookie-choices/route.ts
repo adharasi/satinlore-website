@@ -1,5 +1,7 @@
 import {cookieConsentCookies, parseCookieChoice, requestPrivacySignalOff} from "../../../lib/cookie-consent.mjs";
 
+import {consentReturn} from "../../../lib/campaign-placement.mjs";
+
 // Native form fallback for the first visit, before the client can save a choice.
 export async function POST(request: Request) {
   const url = new URL(request.url);
@@ -18,7 +20,7 @@ export async function POST(request: Request) {
   const choice = body.length <= 128 && parseCookieChoice(new URLSearchParams(body));
   if (!choice) return new Response("Choose your cookie preferences.", {status: 400});
   const blocked = requestPrivacySignalOff(request.headers);
-  const headers = new Headers({"Cache-Control": "no-store", Location: "/"});
+  const headers = new Headers({"Cache-Control": "no-store", Location: consentReturn(new URLSearchParams(body), !blocked && choice.analytics)});
   const allowed = blocked ? {analytics: false, experience: false} : choice;
   for (const cookie of cookieConsentCookies(allowed, url.protocol === "https:")) headers.append("Set-Cookie", cookie);
   return new Response(null, {status: 303, headers});
