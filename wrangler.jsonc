@@ -33,7 +33,7 @@
   ],
   "vars": {
     "MARKETING_LAUNCH_ENABLED": "true",
-    "MARKETING_BILLING_ENABLED": "false",
+    "MARKETING_BILLING_ENABLED": "true",
     "PUBLIC_SITE_ORIGIN": "https://satinlore.com",
     "SES_REGION": "eu-north-1",
     "SES_FROM_EMAIL": "Satinlore <team@satinlore.com>",
