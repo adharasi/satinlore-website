@@ -154,6 +154,8 @@ test("page HTTP responses stay available when the asynchronous analytics write f
   const compiled = ts.transpileModule(readFileSync(new URL("../worker/index.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exported: { default?: { fetch: (r: Request, env: unknown, ctx: unknown) => Promise<Response> } } = {};
   new Function("require", "exports", compiled)((specifier: string) => {
+    if (specifier === "../lib/campaign-attribution") return {campaignRoute: async () => null, purgeCampaigns: async () => undefined};
+    if (specifier === "../lib/cookie-consent.mjs") return {};
     if (specifier === "cloudflare:workers") return { WorkerEntrypoint: class {} };
     if (specifier === "../lib/email-sender") return {};
     if (specifier === "vinext/server/fetch-handler") return { default: { fetch: async () => html() } };
